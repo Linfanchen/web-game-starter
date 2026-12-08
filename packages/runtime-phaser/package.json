@@ -1,0 +1,20 @@
+{
+  "name": "@wgs/runtime-phaser",
+  "version": "1.5.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@wgs/contracts": "workspace:*",
+    "phaser": "^3.90.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

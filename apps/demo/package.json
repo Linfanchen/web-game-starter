@@ -1,0 +1,29 @@
+{
+  "name": "@wgs/demo",
+  "version": "1.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@wgs/contracts": "workspace:*",
+    "@wgs/content": "workspace:*",
+    "@wgs/kernel": "workspace:*",
+    "@wgs/persistence": "workspace:*",
+    "@wgs/runtime-phaser": "workspace:*",
+    "@wgs/simulation": "workspace:*",
+    "@wgs/input": "workspace:*",
+    "@wgs/audio": "workspace:*",
+    "@wgs/audio-web": "workspace:*",
+    "@wgs/input-browser": "workspace:*",
+    "@wgs/runtime-core": "workspace:*",
+    "@wgs/scenes": "workspace:*"
+  },
+  "devDependencies": {
+    "@wgs/testkit": "workspace:*"
+  }
+}
