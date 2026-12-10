@@ -36,7 +36,9 @@ describe('GemRunnerApplication', () => {
     const application = new GemRunnerApplication({
       seed: 1234,
       saveStore: {
-        save: () => { throw new Error('storage unavailable'); },
+        save: () => {
+          throw new Error('storage unavailable');
+        },
         load: () => null,
         remove: () => undefined,
       },

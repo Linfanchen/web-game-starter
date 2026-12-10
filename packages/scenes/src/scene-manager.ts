@@ -32,7 +32,8 @@ export class SceneManager {
   register<TData>(definition: SceneDefinition<TData>): void {
     this.assertActive();
     if (!definition.id.trim()) throw new Error('Scene id cannot be empty.');
-    if (this.definitions.has(definition.id)) throw new Error(`Scene "${definition.id}" is already registered.`);
+    if (this.definitions.has(definition.id))
+      throw new Error(`Scene "${definition.id}" is already registered.`);
     this.definitions.set(definition.id, definition as SceneDefinition<unknown>);
   }
 
@@ -84,9 +85,13 @@ export class SceneManager {
       } catch (error) {
         next.controller.abort(error);
         try {
-          if (previous && previousSuspended) await previous.definition.resume?.(this.context(previous));
+          if (previous && previousSuspended)
+            await previous.definition.resume?.(this.context(previous));
         } catch (resumeError) {
-          throw new AggregateError([error, resumeError], `Scene push for "${sceneId}" failed and previous scene could not resume.`);
+          throw new AggregateError(
+            [error, resumeError],
+            `Scene push for "${sceneId}" failed and previous scene could not resume.`,
+          );
         }
         throw error;
       }
@@ -108,7 +113,10 @@ export class SceneManager {
           await restored.definition.enter(this.context(restored));
           this.stack.push(restored);
         } catch (restoreError) {
-          throw new AggregateError([error, restoreError], 'Scene pop failed and current scene could not be restored.');
+          throw new AggregateError(
+            [error, restoreError],
+            'Scene pop failed and current scene could not be restored.',
+          );
         }
         throw error;
       }
@@ -129,7 +137,11 @@ export class SceneManager {
       if (this.disposed) return;
       const errors: unknown[] = [];
       for (const entry of [...this.stack].reverse()) {
-        try { await this.exitEntry(entry); } catch (error) { errors.push(error); }
+        try {
+          await this.exitEntry(entry);
+        } catch (error) {
+          errors.push(error);
+        }
       }
       this.stack = [];
       this.disposed = true;
@@ -152,7 +164,10 @@ export class SceneManager {
           await restored.definition.enter(this.context(restored));
           this.stack.push(restored);
         } catch (restoreError) {
-          throw new AggregateError([error, restoreError], `Scene transition to "${sceneId}" failed and previous scene could not be restored.`);
+          throw new AggregateError(
+            [error, restoreError],
+            `Scene transition to "${sceneId}" failed and previous scene could not be restored.`,
+          );
         }
       }
       throw error;
@@ -176,7 +191,10 @@ export class SceneManager {
 
   private enqueue<T>(operation: () => Promise<T>): Promise<T> {
     const result = this.queue.then(operation);
-    this.queue = result.then(() => undefined, () => undefined);
+    this.queue = result.then(
+      () => undefined,
+      () => undefined,
+    );
     return result;
   }
 

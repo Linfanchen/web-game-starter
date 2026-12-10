@@ -7,6 +7,7 @@ interface ComponentStore {
 
 /** Minimal data-oriented world. Rendering objects must stay outside this package. */
 export class World {
+  private readonly worldId = Symbol('World');
   private readonly generations: number[] = [];
   private readonly alive: boolean[] = [];
   private readonly freeIndices: number[] = [];
@@ -20,7 +21,7 @@ export class World {
     if (reusedIndex === undefined) this.generations.push(0);
     this.alive[index] = true;
     this.aliveCount += 1;
-    return Object.freeze({ index, generation: this.generations[index]! });
+    return this.handleAt(index);
   }
 
   destroyEntity(entity: Entity): boolean {
@@ -34,10 +35,13 @@ export class World {
   }
 
   isAlive(entity: Entity): boolean {
-    return Number.isInteger(entity.index)
-      && entity.index >= 0
-      && this.alive[entity.index] === true
-      && this.generations[entity.index] === entity.generation;
+    return (
+      entity.worldId === this.worldId &&
+      Number.isInteger(entity.index) &&
+      entity.index >= 0 &&
+      this.alive[entity.index] === true &&
+      this.generations[entity.index] === entity.generation
+    );
   }
 
   add<TComponent extends object>(
@@ -57,14 +61,18 @@ export class World {
     return component;
   }
 
-  get<TComponent extends object>(entity: Entity, type: ComponentType<TComponent>): TComponent | undefined {
+  get<TComponent extends object>(
+    entity: Entity,
+    type: ComponentType<TComponent>,
+  ): TComponent | undefined {
     if (!this.isAlive(entity)) return undefined;
     return this.stores.get(type.key)?.values.get(entity.index) as TComponent | undefined;
   }
 
   require<TComponent extends object>(entity: Entity, type: ComponentType<TComponent>): TComponent {
     const value = this.get(entity, type);
-    if (value === undefined) throw new Error(`Entity ${entity.index} does not have component ${type.name}.`);
+    if (value === undefined)
+      throw new Error(`Entity ${entity.index} does not have component ${type.name}.`);
     return value;
   }
 
@@ -82,7 +90,7 @@ export class World {
     if (types.length === 0) {
       const entities: Entity[] = [];
       for (let index = 0; index < this.alive.length; index += 1) {
-        if (this.alive[index]) entities.push(Object.freeze({ index, generation: this.generations[index]! }));
+        if (this.alive[index]) entities.push(this.handleAt(index));
       }
       return entities;
     }
@@ -98,12 +106,14 @@ export class World {
     for (const index of indices) {
       if (!this.alive[index]) continue;
       if (!concreteStores.every((store) => store.values.has(index))) continue;
-      entities.push(Object.freeze({ index, generation: this.generations[index]! }));
+      entities.push(this.handleAt(index));
     }
     return entities;
   }
 
-  get entityCount(): number { return this.aliveCount; }
+  get entityCount(): number {
+    return this.aliveCount;
+  }
 
   clear(): void {
     this.stores.clear();
@@ -114,15 +124,24 @@ export class World {
       this.alive[index] = false;
     }
     this.aliveCount = 0;
-    for (let index = this.generations.length - 1; index >= 0; index -= 1) this.freeIndices.push(index);
+    for (let index = this.generations.length - 1; index >= 0; index -= 1)
+      this.freeIndices.push(index);
   }
 
   private assertAlive(entity: Entity): void {
-    if (!this.isAlive(entity)) throw new Error(`Entity ${entity.index} is not alive or its generation is stale.`);
+    if (entity.worldId !== this.worldId)
+      throw new Error(`Entity ${entity.index} belongs to a different World.`);
+    if (!this.isAlive(entity))
+      throw new Error(`Entity ${entity.index} is not alive or its generation is stale.`);
+  }
+
+  private handleAt(index: number): Entity {
+    return Object.freeze({ worldId: this.worldId, index, generation: this.generations[index]! });
   }
 
   private assertComponentType(type: ComponentType<object>): void {
-    if (!type || typeof type.key !== 'symbol' || !type.name) throw new Error('Invalid component type.');
+    if (!type || typeof type.key !== 'symbol' || !type.name)
+      throw new Error('Invalid component type.');
     const existingName = this.componentNames.get(type.key);
     if (existingName && existingName !== type.name) throw new Error('Component key/name mismatch.');
   }

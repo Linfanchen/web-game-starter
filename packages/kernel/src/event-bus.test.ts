@@ -2,15 +2,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { EventBus } from './event-bus.js';
 
 describe('EventBus', () => {
-
-
   it('preserves event-name and payload types when an event map is supplied', () => {
     interface GameEvents {
       scoreChanged: { score: number };
     }
     const bus = new EventBus<GameEvents>();
     let observedScore = 0;
-    bus.on('scoreChanged', (payload) => { observedScore = payload.score; });
+    bus.on('scoreChanged', (payload) => {
+      observedScore = payload.score;
+    });
     bus.emit('scoreChanged', { score: 42 });
     expect(observedScore).toBe(42);
   });
@@ -29,7 +29,9 @@ describe('EventBus', () => {
   it('continues dispatching listeners and reports errors after dispatch', () => {
     const bus = new EventBus();
     const later = vi.fn();
-    bus.on('tick', () => { throw new Error('listener failed'); });
+    bus.on('tick', () => {
+      throw new Error('listener failed');
+    });
     bus.on('tick', later);
     expect(() => bus.emit('tick', 1)).toThrow('listener failed');
     expect(later).toHaveBeenCalledWith(1);

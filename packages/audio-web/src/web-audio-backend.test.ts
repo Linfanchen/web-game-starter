@@ -2,13 +2,33 @@ import { describe, expect, it, vi } from 'vitest';
 import { WebAudioBackend } from './web-audio-backend.js';
 
 function createFakeContext(): AudioContext {
-  const makeGain = () => ({ gain: { value: 1, setTargetAtTime: vi.fn() }, connect: vi.fn(), disconnect: vi.fn() });
+  const makeGain = () => ({
+    gain: { value: 1, setTargetAtTime: vi.fn() },
+    connect: vi.fn(),
+    disconnect: vi.fn(),
+  });
   const context = {
-    state: 'running', sampleRate: 44100, currentTime: 0, destination: {},
+    state: 'running',
+    sampleRate: 44100,
+    currentTime: 0,
+    destination: {},
     createGain: vi.fn(makeGain),
-    createBuffer: vi.fn((_channels: number, length: number) => ({ getChannelData: () => new Float32Array(length) })),
-    createBufferSource: vi.fn(() => ({ buffer: null, loop: false, onended: null as (() => void) | null, connect: vi.fn(), disconnect: vi.fn(), start: vi.fn(), stop: vi.fn(function (this: { onended: (() => void) | null }) { this.onended?.(); }) })),
-    resume: vi.fn(async () => undefined), close: vi.fn(async () => undefined),
+    createBuffer: vi.fn((_channels: number, length: number) => ({
+      getChannelData: () => new Float32Array(length),
+    })),
+    createBufferSource: vi.fn(() => ({
+      buffer: null,
+      loop: false,
+      onended: null as (() => void) | null,
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+      start: vi.fn(),
+      stop: vi.fn(function (this: { onended: (() => void) | null }) {
+        this.onended?.();
+      }),
+    })),
+    resume: vi.fn(async () => undefined),
+    close: vi.fn(async () => undefined),
   };
   return context as unknown as AudioContext;
 }

@@ -1,5 +1,5 @@
 packages:
-  - "apps/*"
-  - "packages/*"
-  - "optional-adapters/*"
-  - "tools/*"
+  - 'apps/*'
+  - 'packages/*'
+  - 'optional-adapters/*'
+  - 'tools/*'

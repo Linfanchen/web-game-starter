@@ -24,6 +24,7 @@
     "@wgs/scenes": "workspace:*"
   },
   "devDependencies": {
+    "@wgs/content-pipeline": "workspace:*",
     "@wgs/testkit": "workspace:*"
   }
 }

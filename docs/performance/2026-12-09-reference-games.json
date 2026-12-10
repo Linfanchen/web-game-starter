@@ -1,0 +1,1150 @@
+{
+  "schemaVersion": 1,
+  "timestamp": "2026-12-09T08:45:27.283Z",
+  "status": "passed",
+  "source": {
+    "sha256": "92725599aafe9c28eced7bf5be7899372039064b590efb201f269bc88c596f18",
+    "commit": "517872ca05a27e293d014178bd4fff354308ee68",
+    "dirty": true
+  },
+  "environment": {
+    "node": "v22.22.2",
+    "platform": "win32",
+    "osRelease": "10.0.26300",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-14700KF",
+    "logicalCpus": 28,
+    "ramBytes": 68541702144,
+    "browser": "158.0.4370.61",
+    "channel": "msedge",
+    "headless": true,
+    "cpuRate": 1
+  },
+  "method": {
+    "build": "Vite production --mode performance; isolated dist-performance output",
+    "warmupMs": 1500,
+    "runs": 3,
+    "serial": true,
+    "seed": 20261209,
+    "frameMetric": "rAF intervals; not GPU execution time",
+    "inputMetric": "trusted click/tap capture to second rAF; not INP or verified pixel presentation",
+    "memoryMetric": "CDP heap before/after scenario, no forced GC; not a leak proof"
+  },
+  "budgets": {
+    "frameP95Ms": 35,
+    "over33MsPercent": 5,
+    "clickToTwoRafP95Ms": 75,
+    "longTaskMaxMs": 250,
+    "towerUpdateP95Ms": 8,
+    "towerSimulationP95Ms": 4,
+    "droppedSimulationMs": 0
+  },
+  "trials": [
+    {
+      "game": "puzzle",
+      "profile": "desktop",
+      "run": 1,
+      "browserEnvironment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "dpr": 1,
+        "hardwareConcurrency": 28,
+        "touchPoints": 0,
+        "gpu": {
+          "vendor": "Google Inc. (NVIDIA)",
+          "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "visibility": "visible"
+      },
+      "workload": {
+        "moves": 12,
+        "undos": 3,
+        "restoredBeforeMeasurement": true,
+        "replayCompleted": true,
+        "score": "370"
+      },
+      "summary": {
+        "durationMs": 6035.099999904633,
+        "frames": {
+          "samples": 361,
+          "mean": 16.665927977839353,
+          "p50": 16.699999999999818,
+          "p95": 16.800000000000182,
+          "p99": 16.899999999999636,
+          "max": 19.5
+        },
+        "meanRafHz": 60.002659397646426,
+        "over33MsPercent": 0,
+        "clickToTwoRafMs": {
+          "samples": 31,
+          "mean": 28.70000002461095,
+          "p50": 28.5,
+          "p95": 29.90000009536743,
+          "p99": 30.09999990463257,
+          "max": 30.09999990463257
+        },
+        "longTasksSupported": true,
+        "longTasks": {
+          "samples": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "longTaskTotalMs": 0,
+        "tower": null
+      },
+      "warnings": [],
+      "memory": {
+        "before": {
+          "Nodes": 1370,
+          "LayoutCount": 2,
+          "RecalcStyleCount": 6,
+          "TaskDuration": 0.034068,
+          "JSHeapUsedSize": 3540692,
+          "JSHeapTotalSize": 6430720
+        },
+        "after": {
+          "Nodes": 7958,
+          "LayoutCount": 77,
+          "RecalcStyleCount": 420,
+          "TaskDuration": 0.379887,
+          "JSHeapUsedSize": 4430740,
+          "JSHeapTotalSize": 6692864
+        }
+      },
+      "rawFile": "desktop-puzzle-1.json"
+    },
+    {
+      "game": "tower-defense",
+      "profile": "desktop",
+      "run": 1,
+      "browserEnvironment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "dpr": 1,
+        "hardwareConcurrency": 28,
+        "touchPoints": 0,
+        "gpu": {
+          "vendor": "Google Inc. (NVIDIA)",
+          "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "visibility": "visible"
+      },
+      "workload": {
+        "waves": 3,
+        "towers": 3,
+        "speed": 4,
+        "defeated": 33,
+        "replayVerified": true,
+        "restartVerified": true
+      },
+      "summary": {
+        "durationMs": 16196.299999952316,
+        "frames": {
+          "samples": 958,
+          "mean": 16.8921711899792,
+          "p50": 16.69999999999891,
+          "p95": 16.80000000000109,
+          "p99": 33.29999999999927,
+          "max": 49.899999999999636
+        },
+        "meanRafHz": 59.19902117693586,
+        "over33MsPercent": 0.31315240083507306,
+        "clickToTwoRafMs": {
+          "samples": 10,
+          "mean": 30.889999985694885,
+          "p50": 30.09999990463257,
+          "p95": 34.299999952316284,
+          "p99": 34.299999952316284,
+          "max": 34.299999952316284
+        },
+        "longTasksSupported": true,
+        "longTasks": {
+          "samples": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "longTaskTotalMs": 0,
+        "tower": {
+          "activeFrames": 830,
+          "activeUpdateMs": {
+            "samples": 830,
+            "mean": 0.4809638534683779,
+            "p50": 0.5,
+            "p95": 0.7000000476837158,
+            "p99": 0.7999999523162842,
+            "max": 1.0999999046325684
+          },
+          "advancingSimulationMs": {
+            "samples": 830,
+            "mean": 0.11481927389121917,
+            "p50": 0.09999990463256836,
+            "p95": 0.20000004768371582,
+            "p99": 0.3000001907348633,
+            "max": 0.7999999523162842
+          },
+          "simulationSteps": 1841,
+          "droppedSimulationMs": 0,
+          "peakEnemies": 8,
+          "peakTowers": 3,
+          "peakProjectiles": 2,
+          "peakEffects": 2,
+          "shots": 109
+        }
+      },
+      "warnings": [],
+      "memory": {
+        "before": {
+          "Nodes": 994,
+          "LayoutCount": 101,
+          "RecalcStyleCount": 105,
+          "TaskDuration": 1.247851,
+          "JSHeapUsedSize": 11285492,
+          "JSHeapTotalSize": 28905472
+        },
+        "after": {
+          "Nodes": 1767,
+          "LayoutCount": 1074,
+          "RecalcStyleCount": 1104,
+          "TaskDuration": 16.660623,
+          "JSHeapUsedSize": 23882948,
+          "JSHeapTotalSize": 102305792
+        }
+      },
+      "rawFile": "desktop-tower-defense-1.json"
+    },
+    {
+      "game": "puzzle",
+      "profile": "desktop",
+      "run": 2,
+      "browserEnvironment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "dpr": 1,
+        "hardwareConcurrency": 28,
+        "touchPoints": 0,
+        "gpu": {
+          "vendor": "Google Inc. (NVIDIA)",
+          "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "visibility": "visible"
+      },
+      "workload": {
+        "moves": 12,
+        "undos": 3,
+        "restoredBeforeMeasurement": true,
+        "replayCompleted": true,
+        "score": "370"
+      },
+      "summary": {
+        "durationMs": 6041.300000190735,
+        "frames": {
+          "samples": 361,
+          "mean": 16.665650969529107,
+          "p50": 16.699999999999818,
+          "p95": 16.800000000000182,
+          "p99": 16.800000000000182,
+          "max": 16.899999999999636
+        },
+        "meanRafHz": 60.00365673254325,
+        "over33MsPercent": 0,
+        "clickToTwoRafMs": {
+          "samples": 31,
+          "mean": 28.600000012305475,
+          "p50": 28.5,
+          "p95": 29.90000009536743,
+          "p99": 30.09999990463257,
+          "max": 30.09999990463257
+        },
+        "longTasksSupported": true,
+        "longTasks": {
+          "samples": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "longTaskTotalMs": 0,
+        "tower": null
+      },
+      "warnings": [],
+      "memory": {
+        "before": {
+          "Nodes": 1370,
+          "LayoutCount": 2,
+          "RecalcStyleCount": 6,
+          "TaskDuration": 0.033651,
+          "JSHeapUsedSize": 3913420,
+          "JSHeapTotalSize": 5906432
+        },
+        "after": {
+          "Nodes": 7958,
+          "LayoutCount": 77,
+          "RecalcStyleCount": 422,
+          "TaskDuration": 0.354175,
+          "JSHeapUsedSize": 4403468,
+          "JSHeapTotalSize": 6955008
+        }
+      },
+      "rawFile": "desktop-puzzle-2.json"
+    },
+    {
+      "game": "tower-defense",
+      "profile": "desktop",
+      "run": 2,
+      "browserEnvironment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "dpr": 1,
+        "hardwareConcurrency": 28,
+        "touchPoints": 0,
+        "gpu": {
+          "vendor": "Google Inc. (NVIDIA)",
+          "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "visibility": "visible"
+      },
+      "workload": {
+        "waves": 3,
+        "towers": 3,
+        "speed": 4,
+        "defeated": 33,
+        "replayVerified": true,
+        "restartVerified": true
+      },
+      "summary": {
+        "durationMs": 16037.700000047684,
+        "frames": {
+          "samples": 953,
+          "mean": 16.805981112277113,
+          "p50": 16.69999999999891,
+          "p95": 16.800000000000182,
+          "p99": 16.900000000000546,
+          "max": 33.400000000000546
+        },
+        "meanRafHz": 59.50262548310763,
+        "over33MsPercent": 0.3147953830010493,
+        "clickToTwoRafMs": {
+          "samples": 10,
+          "mean": 30.679999947547913,
+          "p50": 30.399999856948853,
+          "p95": 33,
+          "p99": 33,
+          "max": 33
+        },
+        "longTasksSupported": true,
+        "longTasks": {
+          "samples": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "longTaskTotalMs": 0,
+        "tower": {
+          "activeFrames": 835,
+          "activeUpdateMs": {
+            "samples": 835,
+            "mean": 0.46167664584999313,
+            "p50": 0.5,
+            "p95": 0.6000001430511475,
+            "p99": 0.7000000476837158,
+            "max": 1.2000000476837158
+          },
+          "advancingSimulationMs": {
+            "samples": 835,
+            "mean": 0.11137724579451327,
+            "p50": 0.09999990463256836,
+            "p95": 0.20000004768371582,
+            "p99": 0.2999999523162842,
+            "max": 0.6999998092651367
+          },
+          "simulationSteps": 1831,
+          "droppedSimulationMs": 0,
+          "peakEnemies": 8,
+          "peakTowers": 3,
+          "peakProjectiles": 2,
+          "peakEffects": 2,
+          "shots": 109
+        }
+      },
+      "warnings": [],
+      "memory": {
+        "before": {
+          "Nodes": 986,
+          "LayoutCount": 98,
+          "RecalcStyleCount": 102,
+          "TaskDuration": 0.979123,
+          "JSHeapUsedSize": 18112612,
+          "JSHeapTotalSize": 28643328
+        },
+        "after": {
+          "Nodes": 6340,
+          "LayoutCount": 1068,
+          "RecalcStyleCount": 1098,
+          "TaskDuration": 16.06736,
+          "JSHeapUsedSize": 53193960,
+          "JSHeapTotalSize": 103616512
+        }
+      },
+      "rawFile": "desktop-tower-defense-2.json"
+    },
+    {
+      "game": "puzzle",
+      "profile": "desktop",
+      "run": 3,
+      "browserEnvironment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "dpr": 1,
+        "hardwareConcurrency": 28,
+        "touchPoints": 0,
+        "gpu": {
+          "vendor": "Google Inc. (NVIDIA)",
+          "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "visibility": "visible"
+      },
+      "workload": {
+        "moves": 12,
+        "undos": 3,
+        "restoredBeforeMeasurement": true,
+        "replayCompleted": true,
+        "score": "370"
+      },
+      "summary": {
+        "durationMs": 5995.200000047684,
+        "frames": {
+          "samples": 359,
+          "mean": 16.666016713091935,
+          "p50": 16.699999999999818,
+          "p95": 16.800000000000182,
+          "p99": 16.800000000000182,
+          "max": 16.900000000000546
+        },
+        "meanRafHz": 60.0023399241196,
+        "over33MsPercent": 0,
+        "clickToTwoRafMs": {
+          "samples": 31,
+          "mean": 28.97741933022776,
+          "p50": 29,
+          "p95": 30.09999990463257,
+          "p99": 30.5,
+          "max": 30.5
+        },
+        "longTasksSupported": true,
+        "longTasks": {
+          "samples": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "longTaskTotalMs": 0,
+        "tower": null
+      },
+      "warnings": [],
+      "memory": {
+        "before": {
+          "Nodes": 1370,
+          "LayoutCount": 3,
+          "RecalcStyleCount": 7,
+          "TaskDuration": 0.036692,
+          "JSHeapUsedSize": 3540208,
+          "JSHeapTotalSize": 6430720
+        },
+        "after": {
+          "Nodes": 7958,
+          "LayoutCount": 78,
+          "RecalcStyleCount": 423,
+          "TaskDuration": 0.362921,
+          "JSHeapUsedSize": 4431036,
+          "JSHeapTotalSize": 6955008
+        }
+      },
+      "rawFile": "desktop-puzzle-3.json"
+    },
+    {
+      "game": "tower-defense",
+      "profile": "desktop",
+      "run": 3,
+      "browserEnvironment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "dpr": 1,
+        "hardwareConcurrency": 28,
+        "touchPoints": 0,
+        "gpu": {
+          "vendor": "Google Inc. (NVIDIA)",
+          "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "visibility": "visible"
+      },
+      "workload": {
+        "waves": 3,
+        "towers": 3,
+        "speed": 4,
+        "defeated": 33,
+        "replayVerified": true,
+        "restartVerified": true
+      },
+      "summary": {
+        "durationMs": 15821.5,
+        "frames": {
+          "samples": 942,
+          "mean": 16.772186836518127,
+          "p50": 16.69999999999891,
+          "p95": 16.800000000000182,
+          "p99": 16.900000000000546,
+          "max": 33.399999999999636
+        },
+        "meanRafHz": 59.622517310783955,
+        "over33MsPercent": 0.10615711252653928,
+        "clickToTwoRafMs": {
+          "samples": 10,
+          "mean": 31.210000038146973,
+          "p50": 30.5,
+          "p95": 33.299999952316284,
+          "p99": 33.299999952316284,
+          "max": 33.299999952316284
+        },
+        "longTasksSupported": true,
+        "longTasks": {
+          "samples": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "longTaskTotalMs": 0,
+        "tower": {
+          "activeFrames": 837,
+          "activeUpdateMs": {
+            "samples": 837,
+            "mean": 0.47574671451336165,
+            "p50": 0.5,
+            "p95": 0.6000001430511475,
+            "p99": 0.7000000476837158,
+            "max": 1.1000001430511475
+          },
+          "advancingSimulationMs": {
+            "samples": 837,
+            "mean": 0.11278374761948307,
+            "p50": 0.09999990463256836,
+            "p95": 0.20000004768371582,
+            "p99": 0.2999999523162842,
+            "max": 0.6000001430511475
+          },
+          "simulationSteps": 1824,
+          "droppedSimulationMs": 0,
+          "peakEnemies": 8,
+          "peakTowers": 3,
+          "peakProjectiles": 2,
+          "peakEffects": 2,
+          "shots": 109
+        }
+      },
+      "warnings": [],
+      "memory": {
+        "before": {
+          "Nodes": 986,
+          "LayoutCount": 99,
+          "RecalcStyleCount": 103,
+          "TaskDuration": 0.9617,
+          "JSHeapUsedSize": 16811964,
+          "JSHeapTotalSize": 28643328
+        },
+        "after": {
+          "Nodes": 6302,
+          "LayoutCount": 1058,
+          "RecalcStyleCount": 1088,
+          "TaskDuration": 15.791411,
+          "JSHeapUsedSize": 45306464,
+          "JSHeapTotalSize": 103878656
+        }
+      },
+      "rawFile": "desktop-tower-defense-3.json"
+    },
+    {
+      "game": "puzzle",
+      "profile": "touch-viewport",
+      "run": 1,
+      "browserEnvironment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "dpr": 1,
+        "hardwareConcurrency": 28,
+        "touchPoints": 1,
+        "gpu": {
+          "vendor": "Google Inc. (NVIDIA)",
+          "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "visibility": "visible"
+      },
+      "workload": {
+        "moves": 12,
+        "undos": 3,
+        "restoredBeforeMeasurement": true,
+        "replayCompleted": true,
+        "score": "370"
+      },
+      "summary": {
+        "durationMs": 6467.600000143051,
+        "frames": {
+          "samples": 387,
+          "mean": 16.66614987080105,
+          "p50": 16.699999999999818,
+          "p95": 16.800000000000182,
+          "p99": 16.90000000000009,
+          "max": 16.900000000000546
+        },
+        "meanRafHz": 60.00186052280691,
+        "over33MsPercent": 0,
+        "clickToTwoRafMs": {
+          "samples": 31,
+          "mean": 30.967741943174794,
+          "p50": 31.200000047683716,
+          "p95": 32.40000009536743,
+          "p99": 32.40000009536743,
+          "max": 32.40000009536743
+        },
+        "longTasksSupported": true,
+        "longTasks": {
+          "samples": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "longTaskTotalMs": 0,
+        "tower": null
+      },
+      "warnings": [],
+      "memory": {
+        "before": {
+          "Nodes": 1370,
+          "LayoutCount": 2,
+          "RecalcStyleCount": 6,
+          "TaskDuration": 0.032654,
+          "JSHeapUsedSize": 3593916,
+          "JSHeapTotalSize": 6692864
+        },
+        "after": {
+          "Nodes": 7870,
+          "LayoutCount": 75,
+          "RecalcStyleCount": 392,
+          "TaskDuration": 0.390262,
+          "JSHeapUsedSize": 4532912,
+          "JSHeapTotalSize": 6692864
+        }
+      },
+      "rawFile": "touch-viewport-puzzle-1.json"
+    },
+    {
+      "game": "tower-defense",
+      "profile": "touch-viewport",
+      "run": 1,
+      "browserEnvironment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "dpr": 1,
+        "hardwareConcurrency": 28,
+        "touchPoints": 1,
+        "gpu": {
+          "vendor": "Google Inc. (NVIDIA)",
+          "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "visibility": "visible"
+      },
+      "workload": {
+        "waves": 3,
+        "towers": 3,
+        "speed": 4,
+        "defeated": 33,
+        "replayVerified": true,
+        "restartVerified": true
+      },
+      "summary": {
+        "durationMs": 16187,
+        "frames": {
+          "samples": 957,
+          "mean": 16.892476489028294,
+          "p50": 16.69999999999891,
+          "p95": 16.80000000000109,
+          "p99": 33.29999999999927,
+          "max": 33.5
+        },
+        "meanRafHz": 59.19795126839498,
+        "over33MsPercent": 0.6269592476489029,
+        "clickToTwoRafMs": {
+          "samples": 10,
+          "mean": 32.27000002861023,
+          "p50": 32.10000014305115,
+          "p95": 32.89999985694885,
+          "p99": 32.89999985694885,
+          "max": 32.89999985694885
+        },
+        "longTasksSupported": true,
+        "longTasks": {
+          "samples": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "longTaskTotalMs": 0,
+        "tower": {
+          "activeFrames": 830,
+          "activeUpdateMs": {
+            "samples": 830,
+            "mean": 0.48216867130922986,
+            "p50": 0.5,
+            "p95": 0.6000001430511475,
+            "p99": 0.7999999523162842,
+            "max": 1.4000000953674316
+          },
+          "advancingSimulationMs": {
+            "samples": 830,
+            "mean": 0.11626505966646125,
+            "p50": 0.09999990463256836,
+            "p95": 0.20000004768371582,
+            "p99": 0.2999999523162842,
+            "max": 1.0999999046325684
+          },
+          "simulationSteps": 1841,
+          "droppedSimulationMs": 0,
+          "peakEnemies": 8,
+          "peakTowers": 3,
+          "peakProjectiles": 2,
+          "peakEffects": 2,
+          "shots": 109
+        }
+      },
+      "warnings": [],
+      "memory": {
+        "before": {
+          "Nodes": 986,
+          "LayoutCount": 98,
+          "RecalcStyleCount": 102,
+          "TaskDuration": 0.961611,
+          "JSHeapUsedSize": 12012308,
+          "JSHeapTotalSize": 28643328
+        },
+        "after": {
+          "Nodes": 995,
+          "LayoutCount": 1072,
+          "RecalcStyleCount": 1097,
+          "TaskDuration": 16.26543,
+          "JSHeapUsedSize": 29098860,
+          "JSHeapTotalSize": 78450688
+        }
+      },
+      "rawFile": "touch-viewport-tower-defense-1.json"
+    },
+    {
+      "game": "puzzle",
+      "profile": "touch-viewport",
+      "run": 2,
+      "browserEnvironment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "dpr": 1,
+        "hardwareConcurrency": 28,
+        "touchPoints": 1,
+        "gpu": {
+          "vendor": "Google Inc. (NVIDIA)",
+          "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "visibility": "visible"
+      },
+      "workload": {
+        "moves": 12,
+        "undos": 3,
+        "restoredBeforeMeasurement": true,
+        "replayCompleted": true,
+        "score": "370"
+      },
+      "summary": {
+        "durationMs": 6512.099999904633,
+        "frames": {
+          "samples": 390,
+          "mean": 16.66615384615386,
+          "p50": 16.699999999999818,
+          "p95": 16.800000000000182,
+          "p99": 16.899999999999636,
+          "max": 16.899999999999864
+        },
+        "meanRafHz": 60.00184621065264,
+        "over33MsPercent": 0,
+        "clickToTwoRafMs": {
+          "samples": 31,
+          "mean": 30.919354800255068,
+          "p50": 31.200000047683716,
+          "p95": 32.39999985694885,
+          "p99": 32.40000009536743,
+          "max": 32.40000009536743
+        },
+        "longTasksSupported": true,
+        "longTasks": {
+          "samples": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "longTaskTotalMs": 0,
+        "tower": null
+      },
+      "warnings": [],
+      "memory": {
+        "before": {
+          "Nodes": 1370,
+          "LayoutCount": 2,
+          "RecalcStyleCount": 6,
+          "TaskDuration": 0.03492,
+          "JSHeapUsedSize": 3615868,
+          "JSHeapTotalSize": 6692864
+        },
+        "after": {
+          "Nodes": 7870,
+          "LayoutCount": 75,
+          "RecalcStyleCount": 393,
+          "TaskDuration": 0.397957,
+          "JSHeapUsedSize": 4566520,
+          "JSHeapTotalSize": 6692864
+        }
+      },
+      "rawFile": "touch-viewport-puzzle-2.json"
+    },
+    {
+      "game": "tower-defense",
+      "profile": "touch-viewport",
+      "run": 2,
+      "browserEnvironment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "dpr": 1,
+        "hardwareConcurrency": 28,
+        "touchPoints": 1,
+        "gpu": {
+          "vendor": "Google Inc. (NVIDIA)",
+          "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "visibility": "visible"
+      },
+      "workload": {
+        "waves": 3,
+        "towers": 3,
+        "speed": 4,
+        "defeated": 33,
+        "replayVerified": true,
+        "restartVerified": true
+      },
+      "summary": {
+        "durationMs": 16520.200000047684,
+        "frames": {
+          "samples": 981,
+          "mean": 16.818960244648423,
+          "p50": 16.69999999999891,
+          "p95": 16.800000000000182,
+          "p99": 16.900000000001455,
+          "max": 33.399999999999636
+        },
+        "meanRafHz": 59.456707516636975,
+        "over33MsPercent": 0.4077471967380224,
+        "clickToTwoRafMs": {
+          "samples": 10,
+          "mean": 32.4800000667572,
+          "p50": 32.30000019073486,
+          "p95": 34.200000047683716,
+          "p99": 34.200000047683716,
+          "max": 34.200000047683716
+        },
+        "longTasksSupported": true,
+        "longTasks": {
+          "samples": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "longTaskTotalMs": 0,
+        "tower": {
+          "activeFrames": 835,
+          "activeUpdateMs": {
+            "samples": 835,
+            "mean": 0.4736526906133412,
+            "p50": 0.5,
+            "p95": 0.6000001430511475,
+            "p99": 0.7000000476837158,
+            "max": 1.5
+          },
+          "advancingSimulationMs": {
+            "samples": 835,
+            "mean": 0.11317365383673571,
+            "p50": 0.09999990463256836,
+            "p95": 0.20000004768371582,
+            "p99": 0.2999999523162842,
+            "max": 0.8999998569488525
+          },
+          "simulationSteps": 1877,
+          "droppedSimulationMs": 0,
+          "peakEnemies": 8,
+          "peakTowers": 3,
+          "peakProjectiles": 2,
+          "peakEffects": 2,
+          "shots": 109
+        }
+      },
+      "warnings": [],
+      "memory": {
+        "before": {
+          "Nodes": 986,
+          "LayoutCount": 98,
+          "RecalcStyleCount": 102,
+          "TaskDuration": 0.988049,
+          "JSHeapUsedSize": 18934780,
+          "JSHeapTotalSize": 28905472
+        },
+        "after": {
+          "Nodes": 697,
+          "LayoutCount": 1096,
+          "RecalcStyleCount": 1122,
+          "TaskDuration": 16.791439,
+          "JSHeapUsedSize": 30567084,
+          "JSHeapTotalSize": 102305792
+        }
+      },
+      "rawFile": "touch-viewport-tower-defense-2.json"
+    },
+    {
+      "game": "puzzle",
+      "profile": "touch-viewport",
+      "run": 3,
+      "browserEnvironment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "dpr": 1,
+        "hardwareConcurrency": 28,
+        "touchPoints": 1,
+        "gpu": {
+          "vendor": "Google Inc. (NVIDIA)",
+          "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "visibility": "visible"
+      },
+      "workload": {
+        "moves": 12,
+        "undos": 3,
+        "restoredBeforeMeasurement": true,
+        "replayCompleted": true,
+        "score": "370"
+      },
+      "summary": {
+        "durationMs": 6498.699999809265,
+        "frames": {
+          "samples": 389,
+          "mean": 16.665809768637544,
+          "p50": 16.699999999999818,
+          "p95": 16.800000000000182,
+          "p99": 16.800000000000182,
+          "max": 16.900000000000546
+        },
+        "meanRafHz": 60.003084991516275,
+        "over33MsPercent": 0,
+        "clickToTwoRafMs": {
+          "samples": 31,
+          "mean": 30.912903262722878,
+          "p50": 31.399999856948853,
+          "p95": 32.5,
+          "p99": 32.5,
+          "max": 32.5
+        },
+        "longTasksSupported": true,
+        "longTasks": {
+          "samples": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "longTaskTotalMs": 0,
+        "tower": null
+      },
+      "warnings": [],
+      "memory": {
+        "before": {
+          "Nodes": 1370,
+          "LayoutCount": 2,
+          "RecalcStyleCount": 6,
+          "TaskDuration": 0.034289,
+          "JSHeapUsedSize": 3617476,
+          "JSHeapTotalSize": 6692864
+        },
+        "after": {
+          "Nodes": 7870,
+          "LayoutCount": 75,
+          "RecalcStyleCount": 392,
+          "TaskDuration": 0.396012,
+          "JSHeapUsedSize": 4565780,
+          "JSHeapTotalSize": 6430720
+        }
+      },
+      "rawFile": "touch-viewport-puzzle-3.json"
+    },
+    {
+      "game": "tower-defense",
+      "profile": "touch-viewport",
+      "run": 3,
+      "browserEnvironment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "dpr": 1,
+        "hardwareConcurrency": 28,
+        "touchPoints": 1,
+        "gpu": {
+          "vendor": "Google Inc. (NVIDIA)",
+          "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "visibility": "visible"
+      },
+      "workload": {
+        "waves": 3,
+        "towers": 3,
+        "speed": 4,
+        "defeated": 33,
+        "replayVerified": true,
+        "restartVerified": true
+      },
+      "summary": {
+        "durationMs": 16171.099999904633,
+        "frames": {
+          "samples": 948,
+          "mean": 17.035337552742703,
+          "p50": 16.69999999999891,
+          "p95": 16.80000000000109,
+          "p99": 33.30000000000109,
+          "max": 50
+        },
+        "meanRafHz": 58.70150778661878,
+        "over33MsPercent": 0.8438818565400844,
+        "clickToTwoRafMs": {
+          "samples": 10,
+          "mean": 32.179999995231626,
+          "p50": 32.19999980926514,
+          "p95": 32.700000047683716,
+          "p99": 32.700000047683716,
+          "max": 32.700000047683716
+        },
+        "longTasksSupported": true,
+        "longTasks": {
+          "samples": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        },
+        "longTaskTotalMs": 0,
+        "tower": {
+          "activeFrames": 822,
+          "activeUpdateMs": {
+            "samples": 822,
+            "mean": 0.4806569362208791,
+            "p50": 0.5,
+            "p95": 0.6000001430511475,
+            "p99": 0.8000001907348633,
+            "max": 1.2999999523162842
+          },
+          "advancingSimulationMs": {
+            "samples": 822,
+            "mean": 0.11289538200174225,
+            "p50": 0.10000014305114746,
+            "p95": 0.20000004768371582,
+            "p99": 0.2999999523162842,
+            "max": 0.9000000953674316
+          },
+          "simulationSteps": 1842,
+          "droppedSimulationMs": 0,
+          "peakEnemies": 8,
+          "peakTowers": 3,
+          "peakProjectiles": 2,
+          "peakEffects": 2,
+          "shots": 109
+        }
+      },
+      "warnings": [],
+      "memory": {
+        "before": {
+          "Nodes": 978,
+          "LayoutCount": 98,
+          "RecalcStyleCount": 101,
+          "TaskDuration": 0.965492,
+          "JSHeapUsedSize": 11235800,
+          "JSHeapTotalSize": 28905472
+        },
+        "after": {
+          "Nodes": 2143,
+          "LayoutCount": 1063,
+          "RecalcStyleCount": 1087,
+          "TaskDuration": 16.136377,
+          "JSHeapUsedSize": 26888228,
+          "JSHeapTotalSize": 119869440
+        }
+      },
+      "rawFile": "touch-viewport-tower-defense-3.json"
+    }
+  ],
+  "error": null,
+  "artifactDirectory": "test-results/performance/2026-12-09T08-45-27-283Z"
+}

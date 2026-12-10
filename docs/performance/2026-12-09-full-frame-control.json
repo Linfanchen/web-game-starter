@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 2,
+  "timestamp": "2026-12-09T11:02:38.097Z",
+  "status": "budget-warnings",
+  "source": {
+    "sha256": "e8f23c8088b25e63e3c7f0d93899152c714d26b8c6e29478a1d028cd10c329a0",
+    "commit": "517872ca05a27e293d014178bd4fff354308ee68",
+    "dirty": true
+  },
+  "environment": {
+    "node": "v22.22.2",
+    "platform": "win32",
+    "osRelease": "10.0.26300",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-14700KF",
+    "logicalCpus": 28,
+    "ramBytes": 68541702144,
+    "browser": "158.0.4370.61",
+    "channel": "msedge",
+    "headless": true,
+    "cpuRate": 4
+  },
+  "method": {
+    "build": "Vite production --mode performance; isolated dist-performance output",
+    "warmupMs": 1500,
+    "runs": 1,
+    "serial": true,
+    "seed": 20261209,
+    "selectedGame": "tower-defense",
+    "selectedProfile": "desktop",
+    "diagnostics": "disabled",
+    "frameMetric": "rAF intervals; not GPU execution time",
+    "inputMetric": "trusted click/tap capture to second rAF; not INP or verified pixel presentation",
+    "memoryMetric": "CDP heap before/after scenario, no forced GC; not a leak proof"
+  },
+  "budgets": {
+    "frameP95Ms": 35,
+    "over33MsPercent": 5,
+    "clickToTwoRafP95Ms": 75,
+    "longTaskMaxMs": 250,
+    "towerUpdateP95Ms": 8,
+    "towerSimulationP95Ms": 4,
+    "droppedSimulationMs": 0
+  },
+  "trials": [
+    {
+      "game": "tower-defense",
+      "profile": "desktop",
+      "run": 1,
+      "browserEnvironment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "dpr": 1,
+        "hardwareConcurrency": 28,
+        "touchPoints": 0,
+        "gpu": {
+          "vendor": "Google Inc. (NVIDIA)",
+          "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "visibility": "visible"
+      },
+      "workload": {
+        "waves": 3,
+        "towers": 3,
+        "speed": 4,
+        "defeated": 33,
+        "replayVerified": true,
+        "restartVerified": true
+      },
+      "summary": {
+        "durationMs": 22184,
+        "frames": {
+          "samples": 508,
+          "mean": 43.53503937007875,
+          "p50": 33.30000000000291,
+          "p95": 100.09999999999854,
+          "p99": 149.89999999999782,
+          "max": 166.5
+        },
+        "meanRafHz": 22.97000334602411,
+        "over33MsPercent": 50,
+        "clickToTwoRafMs": {
+          "samples": 10,
+          "mean": 93.19999997615814,
+          "p50": 91.5,
+          "p95": 181.29999995231628,
+          "p99": 181.29999995231628,
+          "max": 181.29999995231628
+        },
+        "longTasksSupported": true,
+        "longTasks": {
+          "samples": 138,
+          "mean": 78.72463768115942,
+          "p50": 76,
+          "p95": 120,
+          "p99": 141,
+          "max": 145
+        },
+        "longTaskTotalMs": 10864,
+        "longAnimationFrames": {
+          "supported": true,
+          "durations": {
+            "samples": 148,
+            "mean": 80.62770270173614,
+            "p50": 76.59999990463257,
+            "p95": 125.89999985694885,
+            "p99": 147.90000009536743,
+            "max": 150.89999985694885
+          },
+          "blockingTotalMs": 3888.8999999999996,
+          "scriptTotalMs": 10721.90000128746,
+          "forcedStyleAndLayoutMs": 0
+        },
+        "engine": {
+          "samples": 509,
+          "activeFrames": 368,
+          "totalMs": {
+            "samples": 509,
+            "mean": 38.245972503613395,
+            "p50": 24.5,
+            "p95": 88.20000004768372,
+            "p99": 114.40000009536743,
+            "max": 140.70000004768372
+          },
+          "beforeRenderMs": {
+            "samples": 509,
+            "mean": 2.6125736784607114,
+            "p50": 1.5999999046325684,
+            "p95": 8,
+            "p99": 24.40000009536743,
+            "max": 45.30000019073486
+          },
+          "renderMs": {
+            "samples": 509,
+            "mean": 35.63339882515268,
+            "p50": 22.5,
+            "p95": 83.5,
+            "p99": 103.60000014305115,
+            "max": 136.60000014305115
+          }
+        },
+        "tower": {
+          "activeFrames": 368,
+          "activeUpdateMs": {
+            "samples": 368,
+            "mean": 2.521739136265672,
+            "p50": 1.4000000953674316,
+            "p95": 6.699999809265137,
+            "p99": 25,
+            "max": 41
+          },
+          "advancingSimulationMs": {
+            "samples": 368,
+            "mean": 1.0796195670314457,
+            "p50": 0.5999999046325684,
+            "p95": 2.8999998569488525,
+            "p99": 13,
+            "max": 15.599999904632568
+          },
+          "simulationSteps": 1971,
+          "droppedSimulationMs": 3105.479999999998,
+          "peakEnemies": 8,
+          "peakTowers": 3,
+          "peakProjectiles": 2,
+          "peakEffects": 2,
+          "shots": 109
+        }
+      },
+      "warnings": [
+        "frame p95 ms: 100.09999999999854 \u003e 35",
+        "frames over 33.34 ms %: 50 \u003e 5",
+        "click-to-two-rAF p95 ms: 181.29999995231628 \u003e 75",
+        "dropped simulation ms: 3105.479999999998 \u003e 0"
+      ],
+      "memory": {
+        "before": {
+          "Nodes": 602,
+          "LayoutCount": 50,
+          "RecalcStyleCount": 53,
+          "TaskDuration": 2.635152,
+          "JSHeapUsedSize": 9998532,
+          "JSHeapTotalSize": 27332608
+        },
+        "after": {
+          "Nodes": 646,
+          "LayoutCount": 571,
+          "RecalcStyleCount": 600,
+          "TaskDuration": 25.033123,
+          "JSHeapUsedSize": 16846544,
+          "JSHeapTotalSize": 86052864
+        }
+      },
+      "rawFile": "desktop-tower-defense-1.json"
+    }
+  ],
+  "error": null,
+  "artifactDirectory": "test-results/performance/2026-12-09T11-02-38-097Z"
+}

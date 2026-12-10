@@ -14,5 +14,6 @@ ModuleContext exposes an AbortSignal. ModuleHost aborts it on shutdown request o
 ## Consequences
 
 - Modules must observe the signal, cancel pending work and make cleanup idempotent.
+- Stopping during startup rejects the pending `start()` promise after initialization settles or times out and rollback completes. The `stop()` promise resolves after cleanup unless cleanup fails; repeated concurrent stops share that operation.
 - Promise timeouts do not forcibly terminate JavaScript work; non-cooperative modules can still complete late and must not mutate disposed resources.
 - A stopped or failed host remains single-use.

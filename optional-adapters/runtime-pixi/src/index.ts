@@ -31,7 +31,6 @@ export async function createPixiRenderer(options: PixiAdapterOptions) {
   return adapter;
 }
 
-
 /** Full Pixi runtime lifecycle adapter. Pixi owns its ticker; the shared browser controller owns page/resize policy. */
 export async function createPixiRuntime(options: PixiAdapterOptions) {
   const { Application } = await import('pixi.js');
@@ -47,16 +46,19 @@ export async function createPixiRuntime(options: PixiAdapterOptions) {
   let state: RuntimeState = 'running';
   app.start();
 
-  const runtime: RuntimeAdapter & RendererPort & {
-    readonly canvas: HTMLCanvasElement;
-    readonly app: typeof app;
-    readonly stage: typeof app.stage;
-  } = {
+  const runtime: RuntimeAdapter &
+    RendererPort & {
+      readonly canvas: HTMLCanvasElement;
+      readonly app: typeof app;
+      readonly stage: typeof app.stage;
+    } = {
     id: 'pixi',
     app,
     stage: app.stage,
     canvas: app.canvas,
-    get state() { return state; },
+    get state() {
+      return state;
+    },
     pause() {
       if (state !== 'running') return;
       app.stop();
@@ -74,10 +76,11 @@ export async function createPixiRuntime(options: PixiAdapterOptions) {
     dispose() {
       if (state === 'destroyed') return;
       state = 'destroyed';
-      app.destroy(true, { children: true });
-      app.canvas.remove();
+      app.destroy({ removeView: true }, { children: true });
     },
-    destroy() { this.dispose(); },
+    destroy() {
+      this.dispose();
+    },
   };
   return runtime;
 }

@@ -107,11 +107,11 @@ The Controller does not run the frame loop and does not force engine-specific co
 
 ### 3.3 Engine loop ownership
 
-| Runtime | Frame-loop owner | Pause/resume implementation | Resize |
-|---|---|---|---|
-| Phaser | Phaser Game Loop | `game.loop.sleep/wake` | `game.scale.resize` |
-| Pixi | Pixi Application Ticker | `app.stop/start` | `app.renderer.resize` |
-| Three | WebGLRenderer Animation Loop | `setAnimationLoop(null/callback)` | camera aspect + renderer size |
+| Runtime | Frame-loop owner             | Pause/resume implementation       | Resize                        |
+| ------- | ---------------------------- | --------------------------------- | ----------------------------- |
+| Phaser  | Phaser Game Loop             | `game.loop.sleep/wake`            | `game.scale.resize`           |
+| Pixi    | Pixi Application Ticker      | `app.stop/start`                  | `app.renderer.resize`         |
+| Three   | WebGLRenderer Animation Loop | `setAnimationLoop(null/callback)` | camera aspect + renderer size |
 
 Never run a second independent RAF loop on top of an engine's own ticker unless the adapter explicitly owns that loop.
 
@@ -270,14 +270,14 @@ interface AssetBundleManifest {
 
 Supported types:
 
-| Type | Phaser Loader | Cache / Return value |
-|---|---|---|
-| image | `load.image` | Texture |
-| spritesheet | `load.spritesheet` | Texture with frames |
-| atlas | `load.atlas` | Texture Atlas |
-| audio | `load.audio` | Audio cache entry |
-| json | `load.json` | JSON cache data |
-| text | `load.text` | Text cache data |
+| Type        | Phaser Loader      | Cache / Return value |
+| ----------- | ------------------ | -------------------- |
+| image       | `load.image`       | Texture              |
+| spritesheet | `load.spritesheet` | Texture with frames  |
+| atlas       | `load.atlas`       | Texture Atlas        |
+| audio       | `load.audio`       | Audio cache entry    |
+| json        | `load.json`        | JSON cache data      |
+| text        | `load.text`        | Text cache data      |
 
 Spritesheet metadata requires `frameWidth` and `frameHeight`; Atlas metadata requires `textureURL`.
 
@@ -308,35 +308,35 @@ flowchart TD
 
 ## 8. Package Map
 
-| Package | Responsibility | Depends on |
-|---|---|---|
-| `contracts` | Ports and shared types | none |
-| `kernel` | Module lifecycle, event and command routing | contracts |
-| `runtime-core` | Browser lifecycle coordination | contracts |
-| `scenes` | Logical scene lifecycle | contracts |
-| `input` | Action-state aggregation | contracts |
-| `input-browser` | Keyboard/pointer/touch/gamepad adapters | contracts, input |
-| `audio` | Audio policy | contracts |
-| `audio-web` | WebAudio implementation | contracts |
-| `assets` | Asset leases and bundle lifetime | contracts |
-| `content` | Game and asset schemas | contracts, Zod |
-| `runtime-phaser` | Phaser runtime, loader and sound adapter | contracts, Phaser |
-| `runtime-pixi` | Optional Pixi Runtime | contracts, optional Pixi peer |
-| `runtime-three` | Optional Three Runtime | contracts, optional Three peer |
-| `physics-rapier` | Optional physics adapter | contracts, optional Rapier peer |
-| `adapter-colyseus` | Optional room client adapter | contracts, optional Colyseus peer |
+| Package            | Responsibility                              | Depends on                        |
+| ------------------ | ------------------------------------------- | --------------------------------- |
+| `contracts`        | Ports and shared types                      | none                              |
+| `kernel`           | Module lifecycle, event and command routing | contracts                         |
+| `runtime-core`     | Browser lifecycle coordination              | contracts                         |
+| `scenes`           | Logical scene lifecycle                     | contracts                         |
+| `input`            | Action-state aggregation                    | contracts                         |
+| `input-browser`    | Keyboard/pointer/touch/gamepad adapters     | contracts, input                  |
+| `audio`            | Audio policy                                | contracts                         |
+| `audio-web`        | WebAudio implementation                     | contracts                         |
+| `assets`           | Asset leases and bundle lifetime            | contracts                         |
+| `content`          | Game and asset schemas                      | contracts, Zod                    |
+| `runtime-phaser`   | Phaser runtime, loader and sound adapter    | contracts, Phaser                 |
+| `runtime-pixi`     | Optional Pixi Runtime                       | contracts, optional Pixi peer     |
+| `runtime-three`    | Optional Three Runtime                      | contracts, optional Three peer    |
+| `physics-rapier`   | Optional physics adapter                    | contracts, optional Rapier peer   |
+| `adapter-colyseus` | Optional room client adapter                | contracts, optional Colyseus peer |
 
 ## 9. Testing Strategy
 
-| Area | Required tests |
-|---|---|
-| Runtime Lifecycle | independent pause reasons, resize, context loss/restoration, idempotent destroy |
-| Input | multiple keys mapped to one action, blur release, pointer multi-touch, gamepad dead zone/disconnect |
-| Audio | locked playback, unlock, voice stop, bus volume, disposal ownership |
-| Scene Manager | serialized transitions, push/pop, failed enter rollback, shutdown cleanup |
-| Asset Manifest | malformed descriptors, duplicate bundle IDs, manifest conversion |
-| Phaser Loader | supported asset types, load error, queue serialization, unload cache keys |
-| E2E | keyboard movement, touch action, pause/resume, restart, persistence |
+| Area              | Required tests                                                                                      |
+| ----------------- | --------------------------------------------------------------------------------------------------- |
+| Runtime Lifecycle | independent pause reasons, resize, context loss/restoration, idempotent destroy                     |
+| Input             | multiple keys mapped to one action, blur release, pointer multi-touch, gamepad dead zone/disconnect |
+| Audio             | locked playback, unlock, voice stop, bus volume, disposal ownership                                 |
+| Scene Manager     | serialized transitions, push/pop, failed enter rollback, shutdown cleanup                           |
+| Asset Manifest    | malformed descriptors, duplicate bundle IDs, manifest conversion                                    |
+| Phaser Loader     | supported asset types, load error, queue serialization, unload cache keys                           |
+| E2E               | keyboard movement, touch action, pause/resume, restart, persistence                                 |
 
 Run:
 
@@ -355,23 +355,23 @@ New packages are opt-in workspace dependencies. The default Demo uses BrowserInp
 
 ## 11. Implementation Status
 
-| Capability | Status |
-|---|---|
-| RuntimeAdapter optional canvas/resize contract | implemented |
-| RuntimeLifecycleController | implemented |
-| Phaser Runtime resize/canvas | implemented |
-| Pixi Runtime lifecycle | implemented basic adapter |
-| Three Runtime lifecycle + animation loop | implemented basic adapter |
-| Keyboard / pointer / touch / gamepad | implemented basic adapters |
-| WebAudio backend + named buses + unlock | implemented basic backend |
-| Phaser Audio backend | implemented basic backend |
-| Logical SceneManager | implemented |
-| Asset Catalog Schema + converter | implemented |
-| Phaser Asset Loader | implemented for six declared asset types |
-| Complete asset build pipeline | not implemented |
-| Analog touch axes / rebinding UI | not implemented |
-| Full CLI templates for Pixi/Three/online | not implemented |
-| ECS / world streaming / multiplayer authority | not implemented |
+| Capability                                     | Status                                   |
+| ---------------------------------------------- | ---------------------------------------- |
+| RuntimeAdapter optional canvas/resize contract | implemented                              |
+| RuntimeLifecycleController                     | implemented                              |
+| Phaser Runtime resize/canvas                   | implemented                              |
+| Pixi Runtime lifecycle                         | implemented basic adapter                |
+| Three Runtime lifecycle + animation loop       | implemented basic adapter                |
+| Keyboard / pointer / touch / gamepad           | implemented basic adapters               |
+| WebAudio backend + named buses + unlock        | implemented basic backend                |
+| Phaser Audio backend                           | implemented basic backend                |
+| Logical SceneManager                           | implemented                              |
+| Asset Catalog Schema + converter               | implemented                              |
+| Phaser Asset Loader                            | implemented for six declared asset types |
+| Complete asset build pipeline                  | not implemented                          |
+| Analog touch axes / rebinding UI               | not implemented                          |
+| Full CLI templates for Pixi/Three/online       | not implemented                          |
+| ECS / world streaming / multiplayer authority  | not implemented                          |
 
 A status of implemented means code exists in this repository; it does not mean all target browsers or production workloads have been certified. Full dependency install, CI and browser E2E must pass before a production release.
 

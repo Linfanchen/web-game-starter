@@ -14,5 +14,5 @@ The platform/engine frame delta is admitted by FixedStepLoop. The Application/Do
 ## Consequences
 
 - Gameplay movement and collision progression no longer depend directly on variable render delta.
-- Edge-triggered input commands must later use an input buffer or tick-stamped command queue; this Demo only uses held movement actions.
+- The demo now assigns ordered frame transitions through TickInputQueue and consumes once per fixed tick (ADR 0030). Its gameplay still uses held movement actions; discrete edge semantics are covered by input/replay integration tests.
 - Fixed step alone does not guarantee cross-device bitwise determinism; floating-point and external system behavior still need constraints.

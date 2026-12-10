@@ -53,8 +53,16 @@ export class GemRunnerModel {
     const speed = 250;
     const margin = 20;
 
-    this.player.x = this.clamp(this.player.x + normalizedX * speed * deltaSeconds, margin, bounds.width - margin);
-    this.player.y = this.clamp(this.player.y + normalizedY * speed * deltaSeconds, margin + 20, bounds.height - margin);
+    this.player.x = this.clamp(
+      this.player.x + normalizedX * speed * deltaSeconds,
+      margin,
+      bounds.width - margin,
+    );
+    this.player.y = this.clamp(
+      this.player.y + normalizedY * speed * deltaSeconds,
+      margin + 20,
+      bounds.height - margin,
+    );
 
     const collected = Math.hypot(this.player.x - this.gem.x, this.player.y - this.gem.y) < 25;
     let highScoreChanged = false;

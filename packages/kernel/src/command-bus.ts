@@ -1,13 +1,18 @@
 export type CommandHandler<TInput, TOutput> = (input: TInput) => TOutput | Promise<TOutput>;
 type UnknownHandler = (input: unknown) => unknown | Promise<unknown>;
 
+export interface CommandDefinition<TInput = unknown, TOutput = unknown> {
+  readonly input: TInput;
+  readonly output: TOutput;
+}
+
 /** Routes application commands to one registered handler per command type. */
-export class CommandBus {
+export class CommandBus<TCommands extends { [TKey in keyof TCommands]: CommandDefinition }> {
   private readonly handlers = new Map<string, UnknownHandler>();
 
-  register<TInput, TOutput>(
-    commandType: string,
-    handler: CommandHandler<TInput, TOutput>,
+  register<TKey extends keyof TCommands & string>(
+    commandType: TKey,
+    handler: CommandHandler<NoInfer<TCommands[TKey]['input']>, NoInfer<TCommands[TKey]['output']>>,
   ): () => void {
     if (!commandType.trim()) throw new Error('Command type cannot be empty.');
     if (this.handlers.has(commandType)) {
@@ -25,13 +30,16 @@ export class CommandBus {
     };
   }
 
-  async execute<TInput, TOutput>(commandType: string, input: TInput): Promise<TOutput> {
+  async execute<TKey extends keyof TCommands & string>(
+    commandType: TKey,
+    input: NoInfer<TCommands[TKey]['input']>,
+  ): Promise<TCommands[TKey]['output']> {
     const handler = this.handlers.get(commandType);
     if (!handler) throw new Error(`No handler registered for command: ${commandType}`);
-    return (await handler(input)) as TOutput;
+    return (await handler(input)) as TCommands[TKey]['output'];
   }
 
-  has(commandType: string): boolean {
+  has(commandType: keyof TCommands & string): boolean {
     return this.handlers.has(commandType);
   }
 

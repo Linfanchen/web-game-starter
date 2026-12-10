@@ -1,11 +1,17 @@
 import type { InputManager } from '@wgs/input';
 
 export const DEFAULT_KEY_ACTIONS: Readonly<Record<string, string>> = Object.freeze({
-  ArrowUp: 'move.up', KeyW: 'move.up',
-  ArrowDown: 'move.down', KeyS: 'move.down',
-  ArrowLeft: 'move.left', KeyA: 'move.left',
-  ArrowRight: 'move.right', KeyD: 'move.right',
-  Space: 'confirm', Enter: 'confirm', Escape: 'pause',
+  ArrowUp: 'move.up',
+  KeyW: 'move.up',
+  ArrowDown: 'move.down',
+  KeyS: 'move.down',
+  ArrowLeft: 'move.left',
+  KeyA: 'move.left',
+  ArrowRight: 'move.right',
+  KeyD: 'move.right',
+  Space: 'confirm',
+  Enter: 'confirm',
+  Escape: 'pause',
 });
 
 export interface KeyboardInputAdapterOptions {
@@ -23,11 +29,16 @@ export class KeyboardInputAdapter {
   private readonly pressed = new Set<string>();
   private disposed = false;
 
-  constructor(private readonly input: InputManager, options: KeyboardInputAdapterOptions = {}) {
+  constructor(
+    private readonly input: InputManager,
+    options: KeyboardInputAdapterOptions = {},
+  ) {
     this.target = options.target ?? window;
     this.sourceId = options.sourceId ?? 'keyboard';
     this.keyActions = options.keyActions ?? DEFAULT_KEY_ACTIONS;
-    this.preventDefault = new Set(options.preventDefault ?? ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space']);
+    this.preventDefault = new Set(
+      options.preventDefault ?? ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'],
+    );
     this.target.addEventListener('keydown', this.onKeyDown);
     this.target.addEventListener('keyup', this.onKeyUp);
     this.target.addEventListener('blur', this.onBlur);

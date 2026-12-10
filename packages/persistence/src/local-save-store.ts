@@ -1,4 +1,6 @@
+import { SaveSchemaVersionError } from '@wgs/contracts';
 import type { SaveMigratorPort, SaveStorePort, StoragePort } from '@wgs/contracts';
+import { decodeSave, readSaveData, type SaveReadResult } from './save-read-result.js';
 
 export type StorageLike = StoragePort;
 
@@ -35,9 +37,12 @@ export class LocalSaveStore implements SaveStorePort {
 
     const primary = this.parseEnvelope(this.storage.getItem(key));
     const pending = this.parseEnvelope(this.storage.getItem(this.pendingKey(key)));
+    const schemaError = this.newerSchemaError(key, schemaVersion, primary, pending);
+    if (schemaError) throw schemaError;
     const previousRevision = Math.max(primary?.revision ?? 0, pending?.revision ?? 0);
     const revision = previousRevision + 1;
-    if (!Number.isSafeInteger(revision)) throw new Error('Save revision exceeded the safe integer range.');
+    if (!Number.isSafeInteger(revision))
+      throw new Error('Save revision exceeded the safe integer range.');
 
     const envelope: SaveEnvelope<TData> = { schemaVersion, revision, savedAt, data };
     const serialized = JSON.stringify(envelope);
@@ -50,11 +55,25 @@ export class LocalSaveStore implements SaveStorePort {
     this.storage.removeItem(pendingKey);
   }
 
-  load<TData>(
+  load<TData>(key: string, expectedVersion: number, migrate?: SaveMigrator<TData>): TData | null {
+    return readSaveData(this.readResult(key, expectedVersion, migrate, true));
+  }
+
+  /** Inspects the best available envelope without repairing or removing records. */
+  inspect<TData>(
     key: string,
     expectedVersion: number,
     migrate?: SaveMigrator<TData>,
-  ): TData | null {
+  ): SaveReadResult<TData> {
+    return this.readResult(key, expectedVersion, migrate, false);
+  }
+
+  private readResult<TData>(
+    key: string,
+    expectedVersion: number,
+    migrate: SaveMigrator<TData> | undefined,
+    repair: boolean,
+  ): SaveReadResult<TData> {
     this.validateKey(key);
     this.validateVersion(expectedVersion);
 
@@ -63,20 +82,32 @@ export class LocalSaveStore implements SaveStorePort {
     const candidates: ParsedCandidate[] = [];
     const primaryEnvelope = this.parseEnvelope(primaryRaw);
     const pendingEnvelope = this.parseEnvelope(pendingRaw);
-    if (primaryRaw !== null && primaryEnvelope) candidates.push({ raw: primaryRaw, envelope: primaryEnvelope, key: 'primary' });
-    if (pendingRaw !== null && pendingEnvelope) candidates.push({ raw: pendingRaw, envelope: pendingEnvelope, key: 'pending' });
+    // Guard both copies before selection, repair, or stale-pending cleanup.
+    const schemaError = this.newerSchemaError(
+      key,
+      expectedVersion,
+      primaryEnvelope,
+      pendingEnvelope,
+    );
+    if (schemaError) return { status: 'newer-schema', error: schemaError };
+    if (primaryRaw !== null && primaryEnvelope)
+      candidates.push({ raw: primaryRaw, envelope: primaryEnvelope, key: 'primary' });
+    if (pendingRaw !== null && pendingEnvelope)
+      candidates.push({ raw: pendingRaw, envelope: pendingEnvelope, key: 'pending' });
 
     // Highest revision wins; savedAt is a legacy/tie-breaker. Prefer primary on a complete tie.
-    candidates.sort((left, right) =>
-      (right.envelope.revision ?? 0) - (left.envelope.revision ?? 0) ||
-      right.envelope.savedAt - left.envelope.savedAt ||
-      (left.key === 'primary' ? -1 : 1),
+    candidates.sort(
+      (left, right) =>
+        (right.envelope.revision ?? 0) - (left.envelope.revision ?? 0) ||
+        right.envelope.savedAt - left.envelope.savedAt ||
+        (left.key === 'primary' ? -1 : 1),
     );
 
     const selected = candidates[0];
-    if (!selected) return null;
-    const decoded = this.decodeEnvelope<TData>(selected.envelope, expectedVersion, migrate);
-    if (!decoded.valid) return null;
+    if (!selected)
+      return { status: primaryRaw === null && pendingRaw === null ? 'missing' : 'invalid' };
+    const decoded = decodeSave(key, selected.envelope, expectedVersion, migrate);
+    if (!repair || decoded.status !== 'ready') return decoded;
 
     const pendingKey = this.pendingKey(key);
     if (selected.key === 'pending') {
@@ -88,7 +119,10 @@ export class LocalSaveStore implements SaveStorePort {
       } catch {
         // Recovery is best-effort; never hide a readable save because repair failed.
       }
-    } else if (pendingRaw !== null && (!pendingEnvelope || (pendingEnvelope.revision ?? 0) <= (selected.envelope.revision ?? 0))) {
+    } else if (
+      pendingRaw !== null &&
+      (!pendingEnvelope || (pendingEnvelope.revision ?? 0) <= (selected.envelope.revision ?? 0))
+    ) {
       try {
         this.storage.removeItem(pendingKey);
       } catch {
@@ -96,7 +130,7 @@ export class LocalSaveStore implements SaveStorePort {
       }
     }
 
-    return decoded.data;
+    return decoded;
   }
 
   remove(key: string): void {
@@ -105,39 +139,35 @@ export class LocalSaveStore implements SaveStorePort {
     this.storage.removeItem(this.pendingKey(key));
   }
 
-  private decodeEnvelope<TData>(
-    envelope: SaveEnvelope<unknown>,
-    expectedVersion: number,
-    migrate?: SaveMigrator<TData>,
-  ): { valid: true; data: TData } | { valid: false } {
-    if (envelope.schemaVersion === expectedVersion) {
-      return { valid: true, data: envelope.data as TData };
-    }
-    if (envelope.schemaVersion > expectedVersion || !migrate) return { valid: false };
-
-    try {
-      const migrated = migrate(envelope.data, envelope.schemaVersion);
-      return migrated == null ? { valid: false } : { valid: true, data: migrated };
-    } catch {
-      return { valid: false };
-    }
-  }
-
   private parseEnvelope(raw: string | null): SaveEnvelope<unknown> | null {
     if (raw === null) return null;
     try {
       const value: unknown = JSON.parse(raw);
       if (typeof value !== 'object' || value === null) return null;
       const envelope = value as Partial<SaveEnvelope<unknown>>;
-      if (!Number.isInteger(envelope.schemaVersion) || (envelope.schemaVersion ?? 0) < 1) return null;
+      if (!Number.isSafeInteger(envelope.schemaVersion) || (envelope.schemaVersion ?? 0) < 1)
+        return null;
       if (typeof envelope.savedAt !== 'number' || !Number.isFinite(envelope.savedAt)) return null;
-      if (Object.prototype.hasOwnProperty.call(envelope, 'revision') &&
-          (!Number.isSafeInteger(envelope.revision) || (envelope.revision ?? 0) < 1)) return null;
+      if (
+        Object.prototype.hasOwnProperty.call(envelope, 'revision') &&
+        (!Number.isSafeInteger(envelope.revision) || (envelope.revision ?? 0) < 1)
+      )
+        return null;
       if (!Object.prototype.hasOwnProperty.call(envelope, 'data')) return null;
       return envelope as SaveEnvelope<unknown>;
     } catch {
       return null;
     }
+  }
+
+  private newerSchemaError(
+    key: string,
+    expectedVersion: number,
+    ...envelopes: (SaveEnvelope<unknown> | null)[]
+  ): SaveSchemaVersionError | undefined {
+    const newestSchema = Math.max(...envelopes.map((envelope) => envelope?.schemaVersion ?? 0));
+    if (newestSchema > expectedVersion)
+      return new SaveSchemaVersionError(key, newestSchema, expectedVersion);
   }
 
   private pendingKey(key: string): string {
@@ -149,7 +179,7 @@ export class LocalSaveStore implements SaveStorePort {
   }
 
   private validateVersion(version: number): void {
-    if (!Number.isInteger(version) || version < 1) {
+    if (!Number.isSafeInteger(version) || version < 1) {
       throw new Error('Save schema version must be a positive integer.');
     }
   }

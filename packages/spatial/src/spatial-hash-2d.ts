@@ -5,7 +5,10 @@ export interface Aabb2D {
   readonly height: number;
 }
 
-export interface Point2D { readonly x: number; readonly y: number; }
+export interface Point2D {
+  readonly x: number;
+  readonly y: number;
+}
 
 interface Entry<TId> {
   readonly bounds: Aabb2D;
@@ -28,12 +31,15 @@ export class SpatialHash2D<TId> {
   constructor(options: SpatialHashOptions) {
     this.cellSize = options.cellSize;
     this.maxCellsPerEntry = options.maxCellsPerEntry ?? 4096;
-    if (!Number.isFinite(this.cellSize) || this.cellSize <= 0) throw new Error('cellSize must be finite and greater than zero.');
-    if (!Number.isInteger(this.maxCellsPerEntry) || this.maxCellsPerEntry < 1) throw new Error('maxCellsPerEntry must be a positive integer.');
+    if (!Number.isFinite(this.cellSize) || this.cellSize <= 0)
+      throw new Error('cellSize must be finite and greater than zero.');
+    if (!Number.isInteger(this.maxCellsPerEntry) || this.maxCellsPerEntry < 1)
+      throw new Error('maxCellsPerEntry must be a positive integer.');
   }
 
   insert(id: TId, bounds: Aabb2D): void {
-    if (this.entries.has(id)) throw new Error('Spatial entry already exists; use update() to change its bounds.');
+    if (this.entries.has(id))
+      throw new Error('Spatial entry already exists; use update() to change its bounds.');
     this.write(id, bounds);
   }
 
@@ -73,9 +79,16 @@ export class SpatialHash2D<TId> {
   }
 
   queryRadius(center: Point2D, radius: number): TId[] {
-    if (!Number.isFinite(center.x) || !Number.isFinite(center.y)) throw new Error('Center coordinates must be finite.');
-    if (!Number.isFinite(radius) || radius < 0) throw new Error('radius must be finite and non-negative.');
-    const queryBounds = { x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2 };
+    if (!Number.isFinite(center.x) || !Number.isFinite(center.y))
+      throw new Error('Center coordinates must be finite.');
+    if (!Number.isFinite(radius) || radius < 0)
+      throw new Error('radius must be finite and non-negative.');
+    const queryBounds = {
+      x: center.x - radius,
+      y: center.y - radius,
+      width: radius * 2,
+      height: radius * 2,
+    };
     this.validateBounds(queryBounds);
     const candidates = this.collectCandidates(queryBounds);
     const radiusSquared = radius * radius;
@@ -100,8 +113,12 @@ export class SpatialHash2D<TId> {
     this.entries.clear();
   }
 
-  get size(): number { return this.entries.size; }
-  get occupiedCellCount(): number { return this.buckets.size; }
+  get size(): number {
+    return this.entries.size;
+  }
+  get occupiedCellCount(): number {
+    return this.buckets.size;
+  }
 
   private write(id: TId, bounds: Aabb2D): void {
     this.insertEntry(this.createEntry(id, bounds));
@@ -117,7 +134,10 @@ export class SpatialHash2D<TId> {
     this.entries.set(entry.id, entry);
     for (const key of entry.cellKeys) {
       let bucket = this.buckets.get(key);
-      if (!bucket) { bucket = new Set<TId>(); this.buckets.set(key, bucket); }
+      if (!bucket) {
+        bucket = new Set<TId>();
+        this.buckets.set(key, bucket);
+      }
       bucket.add(entry.id);
     }
   }
@@ -153,13 +173,15 @@ export class SpatialHash2D<TId> {
     if (![bounds.x, bounds.y, bounds.width, bounds.height].every(Number.isFinite)) {
       throw new Error('AABB coordinates and dimensions must be finite.');
     }
-    if (bounds.width < 0 || bounds.height < 0) throw new Error('AABB width and height cannot be negative.');
+    if (bounds.width < 0 || bounds.height < 0)
+      throw new Error('AABB width and height cannot be negative.');
   }
 }
 
 function intersects(a: Aabb2D, b: Aabb2D): boolean {
-  return a.x <= b.x + b.width && a.x + a.width >= b.x
-    && a.y <= b.y + b.height && a.y + a.height >= b.y;
+  return (
+    a.x <= b.x + b.width && a.x + a.width >= b.x && a.y <= b.y + b.height && a.y + a.height >= b.y
+  );
 }
 
 function clamp(value: number, min: number, max: number): number {

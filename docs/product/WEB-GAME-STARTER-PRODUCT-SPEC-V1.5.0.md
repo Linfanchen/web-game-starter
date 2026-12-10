@@ -26,28 +26,28 @@ The promise is incremental reuse, not a claim that every game type is already im
 
 ## 2. Target Users
 
-| User | Need | Starter value |
-|---|---|---|
-| Solo / indie game developer | Avoid rebuilding infrastructure for every game | Ready-to-compose packages and example game |
-| Small game studio | Consistent project structure and engineering rules | Monorepo boundaries, ADRs, quality gates |
-| Gameplay engineer | Keep game rules independent of rendering engine | Domain/Application separation and Contracts |
-| Technical lead | Review extensibility and long-term maintenance | explicit ports, adapters, module lifecycle, tests |
-| Tooling / build engineer | Repeatable project creation and asset workflows | CLI, manifest schemas, CI and future pipeline hooks |
+| User                        | Need                                               | Starter value                                       |
+| --------------------------- | -------------------------------------------------- | --------------------------------------------------- |
+| Solo / indie game developer | Avoid rebuilding infrastructure for every game     | Ready-to-compose packages and example game          |
+| Small game studio           | Consistent project structure and engineering rules | Monorepo boundaries, ADRs, quality gates            |
+| Gameplay engineer           | Keep game rules independent of rendering engine    | Domain/Application separation and Contracts         |
+| Technical lead              | Review extensibility and long-term maintenance     | explicit ports, adapters, module lifecycle, tests   |
+| Tooling / build engineer    | Repeatable project creation and asset workflows    | CLI, manifest schemas, CI and future pipeline hooks |
 
 ## 3. Supported Game Categories
 
 The framework is designed to support these categories through different profiles and optional modules. Support means the architecture can host the game; it does not mean a complete game template is included for every category.
 
-| Category | Recommended baseline | Optional capabilities |
-|---|---|---|
-| Block puzzle / 2048 / Sudoku | Phaser + Domain state model | replay, save, input |
-| Match-3 / merge | Phaser + board model | object pool for effects, replay |
-| 2D runner / platformer | Phaser + fixed-step simulation | object pool, spatial hash, physics |
-| Tower defense | Phaser + simulation systems | ECS, object pool, spatial hash, Rapier if justified |
-| Bullet-hell / action | Phaser or Pixi | ECS, object pool, spatial hash, physics |
-| Card / turn-based strategy | Phaser + state machine + command model | replay, save, content schema |
-| Lightweight 2.5D / 3D | Three.js Runtime Adapter | Rapier, spatial index, asset pipeline |
-| Multiplayer casual game | selected Runtime + network adapter | Colyseus client, authoritative backend (not included) |
+| Category                     | Recommended baseline                   | Optional capabilities                                 |
+| ---------------------------- | -------------------------------------- | ----------------------------------------------------- |
+| Block puzzle / 2048 / Sudoku | Phaser + Domain state model            | replay, save, input                                   |
+| Match-3 / merge              | Phaser + board model                   | object pool for effects, replay                       |
+| 2D runner / platformer       | Phaser + fixed-step simulation         | object pool, spatial hash, physics                    |
+| Tower defense                | Phaser + simulation systems            | ECS, object pool, spatial hash, Rapier if justified   |
+| Bullet-hell / action         | Phaser or Pixi                         | ECS, object pool, spatial hash, physics               |
+| Card / turn-based strategy   | Phaser + state machine + command model | replay, save, content schema                          |
+| Lightweight 2.5D / 3D        | Three.js Runtime Adapter               | Rapier, spatial index, asset pipeline                 |
+| Multiplayer casual game      | selected Runtime + network adapter     | Colyseus client, authoritative backend (not included) |
 
 ## 4. Product Principles
 
@@ -64,15 +64,15 @@ The framework is designed to support these categories through different profiles
 
 ### 5.1 Included in V1.5
 
-| Capability | Package | Product responsibility |
-|---|---|---|
-| Entity / Component World | `@wgs/ecs` | generation-safe entity handles, typed component stores, component queries |
-| System Scheduler | `@wgs/ecs` | deterministic phase and before/after ordering |
-| Object Pool | `@wgs/object-pool` | reuse high-churn objects with reset/dispose ownership |
-| Spatial Hash 2D | `@wgs/spatial` | broad-phase AABB and radius queries |
-| Replay primitives | `@wgs/replay` | semantic command log, tick-based playback, state snapshots |
-| Documentation | `docs/product`, `docs/architecture`, `docs/implementation` | product contract, technical design, delivery and remaining-work specification |
-| ADR | `docs/adr/0018`–`0021` | decisions and trade-offs for the new modules |
+| Capability               | Package                                                    | Product responsibility                                                        |
+| ------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Entity / Component World | `@wgs/ecs`                                                 | generation-safe entity handles, typed component stores, component queries     |
+| System Scheduler         | `@wgs/ecs`                                                 | deterministic phase and before/after ordering                                 |
+| Object Pool              | `@wgs/object-pool`                                         | reuse high-churn objects with reset/dispose ownership                         |
+| Spatial Hash 2D          | `@wgs/spatial`                                             | broad-phase AABB and radius queries                                           |
+| Replay primitives        | `@wgs/replay`                                              | semantic command log, tick-based playback, state snapshots                    |
+| Documentation            | `docs/product`, `docs/architecture`, `docs/implementation` | product contract, technical design, delivery and remaining-work specification |
+| ADR                      | `docs/adr/0018`–`0021`                                     | decisions and trade-offs for the new modules                                  |
 
 ### 5.2 Explicitly out of scope
 
@@ -103,15 +103,15 @@ Contracts & Ports
 
 ### 6.1 Package tiers
 
-| Tier | Packages | Default policy |
-|---|---|---|
-| Core contracts | `contracts` | always available |
-| Core runtime | `kernel`, `simulation`, `state`, `runtime-core`, `scenes` | selected by application |
-| Browser services | `input`, `input-browser`, `audio`, `audio-web`, `assets`, `persistence`, `content` | selected by application |
-| Engine adapters | `runtime-phaser`, optional Pixi / Three | choose one primary renderer runtime per app unless an intentional multi-canvas design exists |
-| Scale capabilities | `ecs`, `object-pool`, `spatial`, `replay` | opt-in per game |
-| External integrations | Rapier, Colyseus | opt-in and adapter-bound |
-| Engineering tools | CLI, Testkit, architecture check, CI | development-time tooling |
+| Tier                  | Packages                                                                           | Default policy                                                                               |
+| --------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Core contracts        | `contracts`                                                                        | always available                                                                             |
+| Core runtime          | `kernel`, `simulation`, `state`, `runtime-core`, `scenes`                          | selected by application                                                                      |
+| Browser services      | `input`, `input-browser`, `audio`, `audio-web`, `assets`, `persistence`, `content` | selected by application                                                                      |
+| Engine adapters       | `runtime-phaser`, optional Pixi / Three                                            | choose one primary renderer runtime per app unless an intentional multi-canvas design exists |
+| Scale capabilities    | `ecs`, `object-pool`, `spatial`, `replay`                                          | opt-in per game                                                                              |
+| External integrations | Rapier, Colyseus                                                                   | opt-in and adapter-bound                                                                     |
+| Engineering tools     | CLI, Testkit, architecture check, CI                                               | development-time tooling                                                                     |
 
 ## 7. Core User Workflows
 
@@ -145,16 +145,16 @@ Contracts & Ports
 
 ## 8. Non-functional Requirements
 
-| Area | Requirement |
-|---|---|
-| Maintainability | strict TypeScript, small packages, explicit ownership, ADR for material architecture decisions |
-| Extensibility | capability packages can be adopted independently without importing engine SDKs into Domain |
-| Runtime safety | idempotent cleanup where appropriate; stale entity handles rejected |
-| Performance | bounded spatial cell expansion; object pool idle retention limit; no hidden background polling in core packages |
-| Determinism | stable system order and tick-addressed replay commands; game must avoid nondeterministic side effects in replay path |
-| Testability | core packages can be tested in Node without rendering engine or browser |
-| Portability | browser-first; no server runtime requirement for local games |
-| Security | untrusted asset manifests and replay payloads must be validated by consuming application before use |
+| Area            | Requirement                                                                                                          |
+| --------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Maintainability | strict TypeScript, small packages, explicit ownership, ADR for material architecture decisions                       |
+| Extensibility   | capability packages can be adopted independently without importing engine SDKs into Domain                           |
+| Runtime safety  | idempotent cleanup where appropriate; stale entity handles rejected                                                  |
+| Performance     | bounded spatial cell expansion; object pool idle retention limit; no hidden background polling in core packages      |
+| Determinism     | stable system order and tick-addressed replay commands; game must avoid nondeterministic side effects in replay path |
+| Testability     | core packages can be tested in Node without rendering engine or browser                                              |
+| Portability     | browser-first; no server runtime requirement for local games                                                         |
+| Security        | untrusted asset manifests and replay payloads must be validated by consuming application before use                  |
 
 ## 9. Success Metrics and Acceptance
 
@@ -173,14 +173,14 @@ V1.5 is accepted as a framework capability release when:
 
 ## 10. Product Risks
 
-| Risk | Impact | Mitigation |
-|---|---|---|
-| Treating minimal ECS as a full high-performance ECS | performance mismatch | keep API small; benchmark and add archetype storage only when needed |
-| Overusing object pools | complexity and stale state bugs | pool only measured high-churn allocations; require reset policy |
-| Spatial query result order used as gameplay order | nondeterministic outcomes | sort by stable entity ID before applying gameplay decisions |
-| Replay assumes deterministic physics | divergent playback | document deterministic boundary; use snapshots and state hashes; test per target runtime |
-| Generic framework absorbs game-specific features | bloated core | keep combat, buff, wave, inventory etc. in game-level modules until proven reusable |
-| Optional packages become accidental defaults | bundle growth | architecture check and dependency graph audit |
+| Risk                                                | Impact                          | Mitigation                                                                               |
+| --------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------- |
+| Treating minimal ECS as a full high-performance ECS | performance mismatch            | keep API small; benchmark and add archetype storage only when needed                     |
+| Overusing object pools                              | complexity and stale state bugs | pool only measured high-churn allocations; require reset policy                          |
+| Spatial query result order used as gameplay order   | nondeterministic outcomes       | sort by stable entity ID before applying gameplay decisions                              |
+| Replay assumes deterministic physics                | divergent playback              | document deterministic boundary; use snapshots and state hashes; test per target runtime |
+| Generic framework absorbs game-specific features    | bloated core                    | keep combat, buff, wave, inventory etc. in game-level modules until proven reusable      |
+| Optional packages become accidental defaults        | bundle growth                   | architecture check and dependency graph audit                                            |
 
 ## 11. Release Definition
 

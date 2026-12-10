@@ -4,7 +4,9 @@ import { ServiceContainer } from './service-container.js';
 
 describe('ServiceContainer', () => {
   it('registers and resolves a typed service token', () => {
-    interface Clock { now(): number }
+    interface Clock {
+      now(): number;
+    }
     const clockToken = createServiceToken<Clock>('clock');
     const clock: Clock = { now: () => 123 };
     const services = new ServiceContainer();

@@ -27,7 +27,8 @@ export class SystemScheduler {
   register(system: WorldSystem): void {
     const id = system.id.trim();
     if (!id) throw new Error('System id cannot be empty.');
-    if (id !== system.id) throw new Error('System id must not contain leading or trailing whitespace.');
+    if (id !== system.id)
+      throw new Error('System id must not contain leading or trailing whitespace.');
     if (this.systems.has(id)) throw new Error(`System "${id}" is already registered.`);
     if (system.phase !== undefined && !PHASES.includes(system.phase)) {
       throw new Error(`System "${id}" has an unsupported phase.`);
@@ -46,8 +47,10 @@ export class SystemScheduler {
   }
 
   run(world: World, deltaSeconds: number, tick: number): void {
-    if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0) throw new Error('deltaSeconds must be finite and non-negative.');
-    if (!Number.isInteger(tick) || tick < 0) throw new Error('tick must be a non-negative integer.');
+    if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0)
+      throw new Error('deltaSeconds must be finite and non-negative.');
+    if (!Number.isInteger(tick) || tick < 0)
+      throw new Error('tick must be a non-negative integer.');
     for (const system of this.getOrderedSystems()) system.update(world, deltaSeconds, tick);
   }
 
@@ -69,7 +72,9 @@ export class SystemScheduler {
   }
 
   private sortPhase(phase: SystemPhase): WorldSystem[] {
-    const entries = [...this.systems.values()].filter(({ system }) => (system.phase ?? 'update') === phase);
+    const entries = [...this.systems.values()].filter(
+      ({ system }) => (system.phase ?? 'update') === phase,
+    );
     const byId = new Map(entries.map((entry) => [entry.system.id, entry]));
     const outgoing = new Map<string, Set<string>>();
     const indegree = new Map<string, number>();
@@ -97,7 +102,9 @@ export class SystemScheduler {
       const fromRank = phaseRank(fromEntry.system);
       const toRank = phaseRank(toEntry.system);
       if (fromRank > toRank) {
-        throw new Error(`System "${owner}" ordering constraint contradicts phase order (${from} -> ${to}).`);
+        throw new Error(
+          `System "${owner}" ordering constraint contradicts phase order (${from} -> ${to}).`,
+        );
       }
       if (fromRank < toRank) return; // The phase order already guarantees this dependency.
       addSamePhaseEdge(from, to, owner);
@@ -126,8 +133,12 @@ export class SystemScheduler {
       }
     }
     if (result.length !== entries.length) {
-      const cycleIds = entries.filter(({ system }) => indegree.get(system.id)! > 0).map(({ system }) => system.id);
-      throw new Error(`System ordering cycle detected in phase "${phase}": ${cycleIds.join(' -> ')}.`);
+      const cycleIds = entries
+        .filter(({ system }) => indegree.get(system.id)! > 0)
+        .map(({ system }) => system.id);
+      throw new Error(
+        `System ordering cycle detected in phase "${phase}": ${cycleIds.join(' -> ')}.`,
+      );
     }
     return result;
   }

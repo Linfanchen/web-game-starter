@@ -30,7 +30,11 @@ export class GameScheduler {
     return this.schedule(delaySeconds, 0, callback);
   }
 
-  scheduleRepeating(intervalSeconds: number, callback: ScheduledCallback, initialDelaySeconds = intervalSeconds): ScheduledTaskId {
+  scheduleRepeating(
+    intervalSeconds: number,
+    callback: ScheduledCallback,
+    initialDelaySeconds = intervalSeconds,
+  ): ScheduledTaskId {
     if (!Number.isFinite(intervalSeconds) || intervalSeconds <= 0) {
       throw new Error('intervalSeconds must be a finite number greater than zero.');
     }
@@ -79,7 +83,11 @@ export class GameScheduler {
     return this.currentTime;
   }
 
-  private schedule(delaySeconds: number, intervalSeconds: number, callback: ScheduledCallback): ScheduledTaskId {
+  private schedule(
+    delaySeconds: number,
+    intervalSeconds: number,
+    callback: ScheduledCallback,
+  ): ScheduledTaskId {
     if (!Number.isFinite(delaySeconds) || delaySeconds < 0) {
       throw new Error('delaySeconds must be a finite non-negative number.');
     }

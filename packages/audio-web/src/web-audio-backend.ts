@@ -30,11 +30,13 @@ export class WebAudioBackend implements AudioPort {
   private disposeOperation?: Promise<void>;
 
   constructor(options: WebAudioBackendOptions = {}) {
-    const factory = options.contextFactory ?? (() => {
-      const Context = window.AudioContext;
-      if (!Context) throw new Error('Web Audio API is not supported by this browser.');
-      return new Context();
-    });
+    const factory =
+      options.contextFactory ??
+      (() => {
+        const Context = window.AudioContext;
+        if (!Context) throw new Error('Web Audio API is not supported by this browser.');
+        return new Context();
+      });
     this.context = options.context ?? factory();
     this.ownsContext = options.context ? (options.closeInjectedContext ?? false) : true;
     this.master = this.context.createGain();
@@ -61,7 +63,11 @@ export class WebAudioBackend implements AudioPort {
 
   registerTone(soundId: string, frequencyHz: number, durationSeconds: number, busId = 'sfx'): void {
     this.assertActive();
-    if (!Number.isFinite(frequencyHz) || frequencyHz <= 0 || frequencyHz >= this.context.sampleRate / 2) {
+    if (
+      !Number.isFinite(frequencyHz) ||
+      frequencyHz <= 0 ||
+      frequencyHz >= this.context.sampleRate / 2
+    ) {
       throw new Error('Tone frequency must be positive and below the Nyquist frequency.');
     }
     if (!Number.isFinite(durationSeconds) || durationSeconds <= 0 || durationSeconds > 10) {
@@ -72,7 +78,10 @@ export class WebAudioBackend implements AudioPort {
     const channel = buffer.getChannelData(0);
     for (let i = 0; i < frameCount; i += 1) {
       const envelope = Math.min(1, i / 64, (frameCount - i) / 256);
-      channel[i] = Math.sin((2 * Math.PI * frequencyHz * i) / this.context.sampleRate) * Math.max(0, envelope) * 0.25;
+      channel[i] =
+        Math.sin((2 * Math.PI * frequencyHz * i) / this.context.sampleRate) *
+        Math.max(0, envelope) *
+        0.25;
     }
     this.registerSound(soundId, buffer, busId);
   }
@@ -101,7 +110,11 @@ export class WebAudioBackend implements AudioPort {
     this.assertActive();
     const voice = this.voices.get(instanceId);
     if (!voice) return;
-    try { voice.source.stop(); } catch { /* already stopped */ }
+    try {
+      voice.source.stop();
+    } catch {
+      /* already stopped */
+    }
     this.releaseVoice(instanceId);
   }
 
@@ -117,7 +130,11 @@ export class WebAudioBackend implements AudioPort {
 
   setBusVolume(busId: string, volume: number): void {
     this.assertActive();
-    this.getBus(busId).gain.setTargetAtTime(this.normalizeVolume(volume), this.context.currentTime, 0.01);
+    this.getBus(busId).gain.setTargetAtTime(
+      this.normalizeVolume(volume),
+      this.context.currentTime,
+      0.01,
+    );
   }
 
   dispose(): Promise<void> {
@@ -158,7 +175,11 @@ export class WebAudioBackend implements AudioPort {
 
   private stopAllInternal(): void {
     for (const [id, voice] of this.voices) {
-      try { voice.source.stop(); } catch { /* already stopped */ }
+      try {
+        voice.source.stop();
+      } catch {
+        /* already stopped */
+      }
       this.releaseVoice(id);
     }
   }

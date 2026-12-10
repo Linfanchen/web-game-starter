@@ -28,7 +28,9 @@ describe('SpatialHash2D', () => {
 
   it('rejects unsafe coordinates and overflowing radius queries', () => {
     const index = new SpatialHash2D<string>({ cellSize: 1 });
-    expect(() => index.insert('huge', { x: 1e100, y: 0, width: 1, height: 1 })).toThrow(/safe integer/i);
+    expect(() => index.insert('huge', { x: 1e100, y: 0, width: 1, height: 1 })).toThrow(
+      /safe integer/i,
+    );
     expect(() => index.queryRadius({ x: 0, y: 0 }, 1e308)).toThrow();
   });
 

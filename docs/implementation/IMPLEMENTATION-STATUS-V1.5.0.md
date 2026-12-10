@@ -6,6 +6,8 @@
 
 ## 1. Release Summary
 
+**Local update (2026-12-09):** real-dependency `pnpm verify` now passes, including 264 tests and all three reference app production builds. CLI tests also generate, typecheck, build and test each template. Pool construction rollback and shared asset release results are covered by fourteen new cases (ADR 0029). Frozen installation and formatting checks pass locally; browser acceptance is tracked separately in [the validation report](../VALIDATION-V1.5.0.md). The real-game performance tool passes its three-run unthrottled baseline but exposes a tower budget failure under 4× CPU throttling; see [measured results](REAL-GAME-PERFORMANCE-V1.5.0.md). Section 5 records the current rechecked baseline; historical authoring results remain in the validation report. This update does not close the production integration backlog.
+
 V1.5.0 adds four independent capability packages:
 
 - `@wgs/ecs`
@@ -17,23 +19,29 @@ They are not added to `apps/demo` dependencies. This keeps the default Phaser de
 
 ## 2. Implemented in Source
 
-| Package / Area | Implemented source-level behavior | Relevant files |
-|---|---|---|
-| ECS | typed component tokens, generation-safe entity handles, add/get/require/has/remove, destroy, clear, multi-component query | `packages/ecs/src/component-type.ts`, `entity.ts`, `world.ts` |
-| ECS scheduler | pre/update/post phases, priority, before/after constraints, stable registration tie-break, unknown/cross-phase/cycle errors | `packages/ecs/src/system-scheduler.ts` |
-| Object Pool | factory, prewarm, acquire/release, reset, max idle retention, clear idle, terminal dispose, stats, aggregate cleanup errors | `packages/object-pool/src/object-pool.ts` |
-| Spatial | uniform 2D spatial hash, insert/update/upsert/remove, AABB query, radius-vs-AABB query, candidate deduplication, bounds validation and cell cap | `packages/spatial/src/spatial-hash-2d.ts` |
-| Replay | JSON-cloned semantic command payloads, monotonic tick/sequence log, end-of-tick snapshot, tick-by-tick playback, snapshot restore, log validation | `packages/replay/src/replay.ts` |
-| Workspace | root/workspace package version set to 1.5.0; new packages have manifests and TS configs | `package.json`, `packages/*/package.json` |
-| Tests | Vitest unit-test source for the new packages | `packages/{ecs,object-pool,spatial,replay}/src/*.test.ts` |
-| Architecture checks | new packages included in dependency-boundary audit | `tools/check-architecture.ts` |
-| Documentation | product spec, architecture spec, status report, IDE backlog, acceptance matrix, ADRs | `docs/` |
+| Package / Area      | Implemented source-level behavior                                                                                                                 | Relevant files                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| ECS                 | typed component tokens, generation-safe entity handles, add/get/require/has/remove, destroy, clear, multi-component query                         | `packages/ecs/src/component-type.ts`, `entity.ts`, `world.ts`                               |
+| ECS scheduler       | pre/update/post phases, priority, before/after constraints, stable registration tie-break, unknown/cross-phase/cycle errors                       | `packages/ecs/src/system-scheduler.ts`                                                      |
+| Object Pool         | factory, prewarm, acquire/release, reset, max idle retention, clear idle, terminal dispose, stats, aggregate cleanup errors                       | `packages/object-pool/src/object-pool.ts`                                                   |
+| Spatial             | uniform 2D spatial hash, insert/update/upsert/remove, AABB query, radius-vs-AABB query, candidate deduplication, bounds validation and cell cap   | `packages/spatial/src/spatial-hash-2d.ts`                                                   |
+| Replay              | JSON-cloned semantic command payloads, monotonic tick/sequence log, end-of-tick snapshot, tick-by-tick playback, snapshot restore, log validation | `packages/replay/src/replay.ts`                                                             |
+| Tick input          | Effective ordered transitions, bounded queue, immutable tick records and input-state restoration; Gem Runner integration                          | `packages/input/src/`, `apps/demo/src/game/scenes/play-scene.ts`                            |
+| Shared composition  | Reverse cleanup and partial setup rollback; browser pagehide/HMR lifetime binding                                                                 | `packages/kernel/src/compose-resources.ts`, `packages/runtime-core/src/browser-lifetime.ts` |
+| Game consumers      | Mosaic rules/undo/saves/replay; Waypoint ECS/pools/spatial/fixed ticks and snapshot/hash replay                                                   | `apps/puzzle/`, `apps/tower-defense/`                                                       |
+| CLI templates       | Workspace-local phaser, rules and fixed-step app generation, namespace isolation and generated-source checks                                      | `tools/cli/src/`                                                                            |
+| Workspace           | root/workspace package version set to 1.5.0; new packages have manifests and TS configs                                                           | `package.json`, `packages/*/package.json`                                                   |
+| Tests               | Vitest unit-test source for the new packages                                                                                                      | `packages/{ecs,object-pool,spatial,replay}/src/*.test.ts`                                   |
+| Architecture checks | new packages included in dependency-boundary audit                                                                                                | `tools/check-architecture.ts`                                                               |
+| Documentation       | product spec, architecture spec, status report, IDE backlog, acceptance matrix, ADRs                                                              | `docs/`                                                                                     |
 
 ## 3. Deliberately Not Integrated into Demo
 
+The demo app now has two HTML entries: `index.html` is the Playroom game library (category/search/navigation only), while `gem-runner.html` loads the existing Gem Runner composition. Root `pnpm dev` starts all three game servers. The Phaser CLI template opens its game directly and omits library-only files. See [ADR 0032](../adr/0032-game-library-entry-points.md).
+
 The default Gem Runner demo remains a small Phaser reference game. It does not use ECS, Object Pool, Spatial Hash or Replay by default. This is intentional: a simple puzzle/runner prototype should not acquire systems it does not need.
 
-A separate ECS-heavy tower-defense vertical slice is not included yet. The framework packages are reference primitives; the consuming game must define its own components, systems, commands, snapshots and presentation mapping.
+Independent Mosaic and ECS-heavy Waypoint slices are now included under `apps/puzzle` and `apps/tower-defense`; see GAME-VERTICAL-SLICES-V1.5.0.md. The framework packages are reference primitives; the consuming game must define its own components, systems, commands, snapshots and presentation mapping.
 
 ## 4. Known Limitations
 
@@ -63,42 +71,36 @@ A separate ECS-heavy tower-defense vertical slice is not included yet. The frame
 ### 4.4 Replay
 
 - No automatic connection to FixedStepLoop, InputManager, ECS or SaveStore.
-- No tick-input queue to preserve edge events when a render frame contains zero/multiple simulation steps.
-- No snapshot scheduling, snapshot persistence, compression, checksums, state hashes, migrations or replay browser.
+- TickInputQueue now preserves captured transitions across zero/multiple-step frames, with immutable tick records and input-state restoration (ADR 0030). Games still own tick assignment, complete replay drivers and versioned file envelopes; unobserved gamepad changes between polls cannot be recovered.
+- Core supplies no automatic snapshot scheduling, persistence, compression, checksums, state hashes, migrations or replay browser. Waypoint supplies its own wave-boundary checkpoint, game-state hash and verified playback; these are app-owned examples, not universal core policies.
 - Replay payload and snapshot data must be JSON-compatible; engine objects and class instances are not supported.
 - No guarantee of bit-identical results across browsers, devices, physics engines or JavaScript runtimes.
 - No rollback netcode or server authority.
 
 ### 4.5 Release / Tooling
 
-- The current CLI still scaffolds the Phaser local 2D profile only.
-- No dedicated ECS tower-defense or Pixi/Three starter profile.
-- No production Content Pipeline (atlas packing, KTX2/Basis, audio transcoding, content hashing, CDN upload, patch delivery).
-- No production profiling dashboard or enforced bundle/performance budgets.
+- The CLI scaffolds `rules` (DOM puzzle), `fixed-step` (Phaser ECS tower defense), and the legacy `phaser` reference. See [template entry points](GAME-TEMPLATES.md).
+- Pixi/Three/online/headless composition templates remain unavailable. Generated apps require this workspace; new browser scenarios are configured separately.
+- Playroom emits a hashed favicon and immutable catalog. The local content publisher updates a release pointer after installing the complete build. Atlas packing, KTX2/Basis, audio transcoding, CDN upload and patch delivery remain open. See [ADR 0035](../adr/0035-world-identity-and-content-releases.md).
+- No production profiling dashboard or enforced bundle budget. Real-game frame/response/simulation budgets and opt-in enforcement now exist; CPU-limited Waypoint misses those targets, and target-device validation remains open.
 
-## 5. Verification Status
+## 5. Verification Status - rechecked 2026-12-09
 
-### 5.1 Completed in this authoring environment
+The current existing checkout was checked on Windows, Node.js 22.22.2 and pnpm 10.12.1. These results supersede the original source-only handoff status.
 
-- New package source files and package manifests created.
-- New package source passed strict TypeScript compile using the installed TypeScript compiler.
-- New package test source passed TypeScript compile against a minimal Vitest type stub; this checks TypeScript syntax/types but is not a Vitest execution.
-- New package APIs manually reviewed for stale entity handles, update rollback, pool cleanup, query filtering and replay tick boundaries.
-- Compiled the four new package implementations to JavaScript and ran a Node smoke test covering ECS lifecycle/system phases, pool reuse/duplicate release, spatial queries/invalid-update rollback and replay tick playback/payload isolation; smoke test passed.
-- Architecture boundary check executed with Node TypeScript stripping; passed.
-- Archive contents and workspace package manifests are checked before packaging.
+| Check                                       | Current result                                                                                                                        |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm verify`                               | Passed: tooling/configured workspace typechecks, architecture, lint, 39 Vitest files / 264 tests, and all three app production builds |
+| `pnpm format:check`                         | Passed before reconciliation and after final documentation edits                                                                      |
+| `pnpm e2e`                                  | Failed before browser scenarios could execute: bundled Chromium headless shell revision 1255 is missing                               |
+| `PLAYWRIGHT_CHANNEL=msedge` with `pnpm e2e` | Passed all ten scenarios after the library change, including navigation and complete-wave replay verification                         |
+| Install                                     | Not rerun in this reconciliation; earlier existing-checkout frozen/offline installs are historical evidence                           |
 
-### 5.2 Not claimed as passed
+The typecheck now includes Pixi and Three. The development E2E uses Vite dev servers. The automated release suite adds built-library navigation, refresh and resource checks, plus live IndexedDB and Pixi/Three browser fixtures. See [ADR 0034](../adr/0034-persistence-replay-and-release-verification.md) and the latest entry in the validation report. Full gameplay on production previews and the demo chunk-size warning remain open.
 
-- `pnpm install` against the registry.
-- `pnpm-lock.yaml` generation.
-- Full workspace `pnpm typecheck` with actual Phaser, Zod, Vitest, Vite and Playwright packages.
-- Actual Vitest suite execution.
-- Vite production build.
-- Playwright browser E2E.
-- Cross-browser tests, performance benchmarks and bundle analysis.
+Clean-clone/empty-cache installation, default bundled Chromium execution, remote CI, Rapier and Colyseus SDK acceptance, cross-browser/device behavior and production performance certification remain open. The recorded CPU-limited tower budget failure remains unresolved.
 
-These steps require the user's local development environment with package registry access. Do not mark them complete until their real command output is reviewed.
+See [the validation report](../VALIDATION-V1.5.0.md) for commands, app sizes, historical evidence and coverage limits, and [the acceptance matrix](../acceptance/V1.5-ACCEPTANCE-MATRIX.md) for capability-level evidence.
 
 ## 6. Local Verification Commands
 
@@ -111,14 +113,14 @@ pnpm typecheck
 pnpm check:architecture
 pnpm lint
 pnpm test
-pnpm build
+pnpm build:games
 pnpm format:check
 
 pnpm exec playwright install chromium
 pnpm e2e
 ```
 
-After the first successful install, commit `pnpm-lock.yaml` and use frozen lockfile in CI:
+CI is already configured for frozen installation. Review and commit the lockfile with intentional dependency changes; clean-clone installation remains a separate gate:
 
 ```bash
 pnpm install --frozen-lockfile
@@ -126,4 +128,4 @@ pnpm install --frozen-lockfile
 
 ## 7. Release Decision
 
-V1.5.0 is a source-level capability and documentation release. It is suitable to push to a feature branch for local integration and verification. It must not be described as production-verified until the local verification commands and the remaining IDE backlog are completed.
+V1.5.0 has a locally verified engineering baseline for the configured packages and three reference apps, with ten Edge correctness scenarios. It is not production-certified. Release gates still include reproducible clean installation, the default browser environment, selected adapter SDK acceptance and supported-device/performance validation. No commit, push or remote CI result is claimed by this report.

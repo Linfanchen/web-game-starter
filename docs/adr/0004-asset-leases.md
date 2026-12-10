@@ -11,6 +11,8 @@ Assets are shared by scenes, UI and gameplay entities. Loading the same asset re
 
 The engine-independent AssetManager deduplicates concurrent loads by asset ID and descriptor. Each consumer receives a lease. The asset is unloaded when the final lease is released or the manager is disposed.
 
+Each lease's concurrent, reentrant and subsequent `release()` calls share one Promise, including its failure. Cleanup begins in a microtask after publishing the operation; bundle access closes immediately. Non-final leases retain the normal reference-counting semantics. See ADR 0029 for failure recovery and coordination with manager disposal.
+
 ## Consequences
 
 - Consumers must release leases when their lifecycle ends.

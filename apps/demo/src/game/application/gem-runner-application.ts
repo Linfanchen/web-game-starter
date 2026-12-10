@@ -1,5 +1,11 @@
 import type { SaveStorePort } from '@wgs/contracts';
-import { GemRunnerModel, type GameBounds, type GemRunnerSnapshot, type GemRunnerUpdate, type Vector2 } from '../domain/gem-runner-model.js';
+import {
+  GemRunnerModel,
+  type GameBounds,
+  type GemRunnerSnapshot,
+  type GemRunnerUpdate,
+  type Vector2,
+} from '../domain/gem-runner-model.js';
 
 interface GemRunnerSave {
   readonly highScore: number;
@@ -58,7 +64,8 @@ export class GemRunnerApplication {
   }
 
   private requireModel(): GemRunnerModel {
-    if (!this.model) throw new Error('GemRunnerApplication.start() must be called before gameplay updates.');
+    if (!this.model)
+      throw new Error('GemRunnerApplication.start() must be called before gameplay updates.');
     return this.model;
   }
 }

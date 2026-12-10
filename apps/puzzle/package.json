@@ -1,0 +1,23 @@
+{
+  "name": "@games/puzzle",
+  "version": "1.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@wgs/contracts": "workspace:*",
+    "@wgs/kernel": "workspace:*",
+    "@wgs/simulation": "workspace:*",
+    "@wgs/persistence": "workspace:*",
+    "@wgs/replay": "workspace:*",
+    "@wgs/runtime-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@wgs/testkit": "workspace:*"
+  }
+}

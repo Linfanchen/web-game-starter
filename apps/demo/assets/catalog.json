@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "bundles": [
+    {
+      "id": "playroom-brand",
+      "version": "1",
+      "assets": [{ "id": "favicon", "type": "image", "source": "favicon.svg" }]
+    }
+  ]
+}

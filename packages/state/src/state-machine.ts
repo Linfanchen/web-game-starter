@@ -92,7 +92,10 @@ export class StateMachine<TState extends string> {
         }
       }
       if (rollbackErrors.length > 0) {
-        throw new AggregateError([transitionError, ...rollbackErrors], 'State transition failed and rollback reported errors.');
+        throw new AggregateError(
+          [transitionError, ...rollbackErrors],
+          'State transition failed and rollback reported errors.',
+        );
       }
       throw transitionError;
     } finally {

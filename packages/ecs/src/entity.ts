@@ -1,9 +1,14 @@
-/** Generation prevents a recycled entity index from validating stale handles. */
+/** Runtime handle. The world and generation identify the lifetime of an index. */
 export interface Entity {
+  readonly worldId: symbol;
   readonly index: number;
   readonly generation: number;
 }
 
 export function sameEntity(left: Entity, right: Entity): boolean {
-  return left.index === right.index && left.generation === right.generation;
+  return (
+    left.worldId === right.worldId &&
+    left.index === right.index &&
+    left.generation === right.generation
+  );
 }

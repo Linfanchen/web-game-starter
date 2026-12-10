@@ -3,14 +3,22 @@ import type { EventBusPort, EventPayloadMap, Unsubscribe } from '@wgs/contracts'
 type Listener = (payload: unknown) => void;
 
 /** Synchronous in-process event bus with snapshot dispatch semantics. */
-export class EventBus<TEvents extends EventPayloadMap = Record<string, unknown>> implements EventBusPort<TEvents> {
+export class EventBus<
+  TEvents extends EventPayloadMap = Record<string, unknown>,
+> implements EventBusPort<TEvents> {
   private readonly listeners = new Map<string, Set<Listener>>();
 
-  on<TKey extends keyof TEvents & string>(eventName: TKey, handler: (payload: TEvents[TKey]) => void): Unsubscribe {
+  on<TKey extends keyof TEvents & string>(
+    eventName: TKey,
+    handler: (payload: TEvents[TKey]) => void,
+  ): Unsubscribe {
     return this.addListener(eventName, handler as Listener);
   }
 
-  once<TKey extends keyof TEvents & string>(eventName: TKey, handler: (payload: TEvents[TKey]) => void): Unsubscribe {
+  once<TKey extends keyof TEvents & string>(
+    eventName: TKey,
+    handler: (payload: TEvents[TKey]) => void,
+  ): Unsubscribe {
     let unsubscribe: Unsubscribe = () => undefined;
     const onceHandler: Listener = (payload) => {
       unsubscribe();

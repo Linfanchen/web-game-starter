@@ -1,0 +1,17 @@
+{
+  "name": "@wgs/runtime-validation",
+  "version": "1.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@wgs/persistence": "workspace:*",
+    "@wgs/runtime-core": "workspace:*",
+    "@wgs/runtime-pixi": "workspace:*",
+    "@wgs/runtime-three": "workspace:*",
+    "pixi.js": "8.8.1",
+    "three": "0.170.0"
+  }
+}

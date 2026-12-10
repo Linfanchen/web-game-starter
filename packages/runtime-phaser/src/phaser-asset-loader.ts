@@ -9,20 +9,40 @@ interface PhaserLoaderLike {
   audio(key: string, url: string): unknown;
   json(key: string, url: string): unknown;
   text(key: string, url: string): unknown;
-  spritesheet(key: string, url: string, config: { frameWidth: number; frameHeight: number; margin?: number; spacing?: number }): unknown;
+  spritesheet(
+    key: string,
+    url: string,
+    config: { frameWidth: number; frameHeight: number; margin?: number; spacing?: number },
+  ): unknown;
   atlas(key: string, textureUrl: string, atlasUrl: string): unknown;
   start(): unknown;
 }
 
 interface PhaserCacheLike {
-  readonly audio: { exists(key: string): boolean; get(key: string): unknown; remove(key: string): void };
-  readonly json: { exists(key: string): boolean; get(key: string): unknown; remove(key: string): void };
-  readonly text: { exists(key: string): boolean; get(key: string): unknown; remove(key: string): void };
+  readonly audio: {
+    exists(key: string): boolean;
+    get(key: string): unknown;
+    remove(key: string): void;
+  };
+  readonly json: {
+    exists(key: string): boolean;
+    get(key: string): unknown;
+    remove(key: string): void;
+  };
+  readonly text: {
+    exists(key: string): boolean;
+    get(key: string): unknown;
+    remove(key: string): void;
+  };
 }
 
 export interface PhaserAssetSceneLike {
   readonly load: PhaserLoaderLike;
-  readonly textures: { exists(key: string): boolean; get(key: string): unknown; remove(key: string): void };
+  readonly textures: {
+    exists(key: string): boolean;
+    get(key: string): unknown;
+    remove(key: string): void;
+  };
   readonly cache: PhaserCacheLike;
 }
 
@@ -39,7 +59,10 @@ export class PhaserAssetLoader implements AssetLoaderPort<unknown> {
   load(asset: AssetDescriptor): Promise<unknown> {
     if (this.disposed) return Promise.reject(new Error('PhaserAssetLoader has been disposed.'));
     const operation = this.queue.then(() => this.loadOne(asset));
-    this.queue = operation.then(() => undefined, () => undefined);
+    this.queue = operation.then(
+      () => undefined,
+      () => undefined,
+    );
     return operation;
   }
 
@@ -73,8 +96,14 @@ export class PhaserAssetLoader implements AssetLoaderPort<unknown> {
 
   private loadOne(asset: AssetDescriptor): Promise<unknown> {
     if (this.disposed) throw new Error('PhaserAssetLoader has been disposed.');
-    if (this.scene.load.isLoading()) throw new Error('The Scene Loader is already active; PhaserAssetLoader requires exclusive loader ownership.');
-    if (this.hasExistingCacheEntry(asset)) throw new Error(`Phaser cache key "${asset.id}" already exists; AssetManager requires exclusive ownership of loaded keys.`);
+    if (this.scene.load.isLoading())
+      throw new Error(
+        'The Scene Loader is already active; PhaserAssetLoader requires exclusive loader ownership.',
+      );
+    if (this.hasExistingCacheEntry(asset))
+      throw new Error(
+        `Phaser cache key "${asset.id}" already exists; AssetManager requires exclusive ownership of loaded keys.`,
+      );
 
     return new Promise((resolve, reject) => {
       const loader = this.scene.load;
@@ -101,20 +130,38 @@ export class PhaserAssetLoader implements AssetLoaderPort<unknown> {
       try {
         const metadata = asset.metadata ?? {};
         switch (asset.type) {
-          case 'image': loader.image(asset.id, asset.source); break;
-          case 'audio': loader.audio(asset.id, asset.source); break;
-          case 'json': loader.json(asset.id, asset.source); break;
-          case 'text': loader.text(asset.id, asset.source); break;
+          case 'image':
+            loader.image(asset.id, asset.source);
+            break;
+          case 'audio':
+            loader.audio(asset.id, asset.source);
+            break;
+          case 'json':
+            loader.json(asset.id, asset.source);
+            break;
+          case 'text':
+            loader.text(asset.id, asset.source);
+            break;
           case 'spritesheet': {
             const frameWidth = Number(metadata.frameWidth);
             const frameHeight = Number(metadata.frameHeight);
-            if (!Number.isFinite(frameWidth) || !Number.isFinite(frameHeight) || frameWidth <= 0 || frameHeight <= 0) {
+            if (
+              !Number.isFinite(frameWidth) ||
+              !Number.isFinite(frameHeight) ||
+              frameWidth <= 0 ||
+              frameHeight <= 0
+            ) {
               cleanup();
-              reject(new Error(`Spritesheet "${asset.id}" requires positive metadata.frameWidth and metadata.frameHeight.`));
+              reject(
+                new Error(
+                  `Spritesheet "${asset.id}" requires positive metadata.frameWidth and metadata.frameHeight.`,
+                ),
+              );
               return;
             }
             loader.spritesheet(asset.id, asset.source, {
-              frameWidth, frameHeight,
+              frameWidth,
+              frameHeight,
               margin: Number(metadata.margin ?? 0),
               spacing: Number(metadata.spacing ?? 0),
             });
@@ -147,11 +194,16 @@ export class PhaserAssetLoader implements AssetLoaderPort<unknown> {
     switch (asset.type) {
       case 'image':
       case 'spritesheet':
-      case 'atlas': return this.scene.textures.exists(asset.id);
-      case 'audio': return this.scene.cache.audio.exists(asset.id);
-      case 'json': return this.scene.cache.json.exists(asset.id);
-      case 'text': return this.scene.cache.text.exists(asset.id);
-      default: return false;
+      case 'atlas':
+        return this.scene.textures.exists(asset.id);
+      case 'audio':
+        return this.scene.cache.audio.exists(asset.id);
+      case 'json':
+        return this.scene.cache.json.exists(asset.id);
+      case 'text':
+        return this.scene.cache.text.exists(asset.id);
+      default:
+        return false;
     }
   }
 
@@ -160,16 +212,20 @@ export class PhaserAssetLoader implements AssetLoaderPort<unknown> {
       case 'image':
       case 'spritesheet':
       case 'atlas':
-        if (!this.scene.textures.exists(asset.id)) throw new Error(`Phaser texture cache does not contain "${asset.id}" after load.`);
+        if (!this.scene.textures.exists(asset.id))
+          throw new Error(`Phaser texture cache does not contain "${asset.id}" after load.`);
         return this.scene.textures.get(asset.id);
       case 'audio':
-        if (!this.scene.cache.audio.exists(asset.id)) throw new Error(`Phaser audio cache does not contain "${asset.id}" after load.`);
+        if (!this.scene.cache.audio.exists(asset.id))
+          throw new Error(`Phaser audio cache does not contain "${asset.id}" after load.`);
         return this.scene.cache.audio.get(asset.id);
       case 'json':
-        if (!this.scene.cache.json.exists(asset.id)) throw new Error(`Phaser JSON cache does not contain "${asset.id}" after load.`);
+        if (!this.scene.cache.json.exists(asset.id))
+          throw new Error(`Phaser JSON cache does not contain "${asset.id}" after load.`);
         return this.scene.cache.json.get(asset.id);
       case 'text':
-        if (!this.scene.cache.text.exists(asset.id)) throw new Error(`Phaser text cache does not contain "${asset.id}" after load.`);
+        if (!this.scene.cache.text.exists(asset.id))
+          throw new Error(`Phaser text cache does not contain "${asset.id}" after load.`);
         return this.scene.cache.text.get(asset.id);
       default:
         throw new Error(`Unsupported Phaser asset type "${asset.type}".`);

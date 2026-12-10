@@ -14,7 +14,10 @@ export class PointerActionAdapter {
   private readonly activePointers = new Set<number>();
   private disposed = false;
 
-  constructor(private readonly input: InputManager, private readonly options: PointerActionAdapterOptions) {
+  constructor(
+    private readonly input: InputManager,
+    private readonly options: PointerActionAdapterOptions,
+  ) {
     this.sourcePrefix = options.sourcePrefix ?? 'pointer';
     this.selector = options.selector ?? '[data-wgs-action]';
     options.target.addEventListener('pointerdown', this.onPointerDown);
@@ -31,7 +34,8 @@ export class PointerActionAdapter {
     target.removeEventListener('pointerup', this.onPointerEnd);
     target.removeEventListener('pointercancel', this.onPointerEnd);
     target.removeEventListener('lostpointercapture', this.onPointerEnd);
-    for (const pointerId of this.activePointers) this.input.removeSource(`${this.sourcePrefix}:${pointerId}`);
+    for (const pointerId of this.activePointers)
+      this.input.removeSource(`${this.sourcePrefix}:${pointerId}`);
     this.activePointers.clear();
   }
 
@@ -47,7 +51,11 @@ export class PointerActionAdapter {
     const sourceId = `${this.sourcePrefix}:${event.pointerId}`;
     this.input.setActionState(sourceId, action, true);
     this.activePointers.add(event.pointerId);
-    try { actionElement.setPointerCapture(event.pointerId); } catch { /* capture is not available in every embedded surface */ }
+    try {
+      actionElement.setPointerCapture(event.pointerId);
+    } catch {
+      /* capture is not available in every embedded surface */
+    }
   };
 
   private readonly onPointerEnd = (event: PointerEvent): void => {
@@ -63,12 +71,20 @@ export class PointerActionAdapter {
 
 export class PointerInputAdapter extends PointerActionAdapter {
   constructor(input: InputManager, options: Omit<PointerActionAdapterOptions, 'pointerType'>) {
-    super(input, { ...options, pointerType: 'mouse', sourcePrefix: options.sourcePrefix ?? 'mouse' });
+    super(input, {
+      ...options,
+      pointerType: 'mouse',
+      sourcePrefix: options.sourcePrefix ?? 'mouse',
+    });
   }
 }
 
 export class TouchInputAdapter extends PointerActionAdapter {
   constructor(input: InputManager, options: Omit<PointerActionAdapterOptions, 'pointerType'>) {
-    super(input, { ...options, pointerType: 'touch', sourcePrefix: options.sourcePrefix ?? 'touch' });
+    super(input, {
+      ...options,
+      pointerType: 'touch',
+      sourcePrefix: options.sourcePrefix ?? 'touch',
+    });
   }
 }

@@ -1,0 +1,272 @@
+﻿:root {
+  font-family: 'Segoe UI', sans-serif;
+  color: #dfebd7;
+  background: #14251f;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  border: 1px solid #486248;
+  border-radius: 8px;
+  background: #2c4937;
+  color: #e1ebcd;
+  min-height: 44px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 3px solid #e1bd78;
+  outline-offset: 2px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1250px;
+  margin: auto;
+  padding: 30px 35px;
+  border-bottom: 1px solid #354638;
+}
+header a {
+  font-weight: 750;
+  letter-spacing: 4px;
+}
+header span,
+.eyebrow,
+.map-title,
+footer {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #a1b494;
+}
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 40px 35px;
+}
+.eyebrow {
+  color: #a3bd82;
+}
+h1 {
+  font:
+    70px Georgia,
+    serif;
+  letter-spacing: -3px;
+  margin: 15px 0;
+}
+h1 em {
+  color: #bddb8b;
+  font-weight: 400;
+}
+.subtitle {
+  color: #9caf99;
+  font-size: 14px;
+  margin-bottom: 36px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 760px) 260px;
+  gap: 38px;
+}
+.map-title {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 15px;
+}
+.map-shell {
+  position: relative;
+  border: 1px solid #4c6248;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #1c302b;
+  aspect-ratio: 3/2;
+}
+#game {
+  width: 100%;
+  height: 100%;
+}
+#game canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+.plots {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+}
+.plots button {
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.plots button:not(:disabled):hover {
+  background: #b8d58d33;
+  box-shadow: inset 0 0 0 2px #bfdc8b;
+}
+.hint {
+  font-size: 11px;
+  color: #94a58d;
+  line-height: 1.8;
+}
+.controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.controls button:first-child {
+  background: #b5d087;
+  color: #20341f;
+  font-weight: 650;
+  flex: 1;
+}
+.stats {
+  border: 1px solid #40563f;
+  padding: 24px;
+  border-radius: 12px;
+  background: #21392b;
+}
+.stats p {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #b1c098;
+  margin: 0 0 18px;
+}
+.stats strong {
+  font:
+    29px Georgia,
+    serif;
+}
+.stats div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-top: 25px;
+  color: #adbf9f;
+}
+.stats b {
+  display: block;
+  color: #e4eecf;
+  font-size: 22px;
+  margin-top: 6px;
+}
+aside h2 {
+  font:
+    24px Georgia,
+    serif;
+  margin-top: 30px;
+}
+aside > p {
+  font-size: 12px;
+  color: #a2b396;
+  line-height: 1.9;
+}
+aside > button {
+  width: 100%;
+  margin-top: 12px;
+  background: transparent;
+}
+.presets {
+  display: grid;
+  gap: 8px;
+}
+.presets button {
+  text-align: left;
+}
+.result {
+  min-height: 50px;
+  color: #c7df9c !important;
+}
+footer {
+  border-top: 1px solid #354638;
+  padding-top: 25px;
+  margin-top: 35px;
+}
+@media (max-width: 800px) {
+  header {
+    padding: 24px 20px;
+  }
+  header span {
+    display: none;
+  }
+  main {
+    padding: 28px 20px;
+  }
+  h1 {
+    font-size: 53px;
+  }
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .controls {
+    flex-wrap: wrap;
+  }
+  .controls button:first-child {
+    flex-basis: 100%;
+  }
+  .controls button {
+    flex: 1;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .stats {
+    grid-row: span 3;
+    padding: 18px;
+  }
+  aside h2 {
+    margin: 0;
+  }
+  aside > p {
+    margin: 0;
+  }
+  .presets {
+    grid-column: 1/-1;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .presets button {
+    padding: 10px;
+    font-size: 11px;
+  }
+  aside > .result {
+    grid-column: 1/-1;
+  }
+  aside > button {
+    margin: 0;
+    font-size: 12px;
+  }
+  .stats div {
+    gap: 15px;
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

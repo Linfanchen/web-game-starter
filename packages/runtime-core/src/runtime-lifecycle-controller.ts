@@ -28,6 +28,7 @@ export class RuntimeLifecycleController {
   private resizeObserver?: ResizeObserver;
   private pausedByController = false;
   private destroyed = false;
+  private destroyOperation?: Promise<void>;
 
   private readonly handleVisibility = (): void => {
     if (this.documentRef?.hidden) this.addPauseReason('document-hidden');
@@ -35,12 +36,14 @@ export class RuntimeLifecycleController {
   };
 
   private readonly handleContextLost = (event: Event): void => {
+    if (this.destroyed) return;
     event.preventDefault();
     this.addPauseReason('webgl-context-lost');
     this.options.onContextLost?.();
   };
 
   private readonly handleContextRestored = (): void => {
+    if (this.destroyed) return;
     this.removePauseReason('webgl-context-lost');
     this.options.onContextRestored?.();
   };
@@ -50,26 +53,50 @@ export class RuntimeLifecycleController {
     this.host = options.host;
     this.documentRef = options.document ?? (typeof document !== 'undefined' ? document : undefined);
     this.windowRef = options.window ?? (typeof window !== 'undefined' ? window : undefined);
-    this.attachCanvas(options.canvas ?? options.runtime.canvas);
+    try {
+      this.attachCanvas(options.canvas ?? options.runtime.canvas);
 
-    if (options.pauseWhenHidden !== false && this.documentRef) {
-      this.documentRef.addEventListener('visibilitychange', this.handleVisibility);
-      this.handleVisibility();
+      if (options.pauseWhenHidden !== false && this.documentRef) {
+        this.documentRef.addEventListener('visibilitychange', this.handleVisibility);
+        this.handleVisibility();
+      }
+
+      if (options.runtime.ready) {
+        void options.runtime.ready
+          .then(() => {
+            if (this.destroyed) return;
+            this.attachCanvas(options.canvas ?? options.runtime.canvas);
+            this.syncPauseState();
+            this.resizeNow();
+          })
+          .catch((error: unknown) => {
+            if (this.destroyed) return;
+            if (options.onReadyError) options.onReadyError(error);
+            else console.error('[WGS] Runtime readiness failed.', error);
+          });
+      }
+
+      if (options.observeResize !== false) this.observeHostSize();
+      this.resizeNow();
+    } catch (error) {
+      // A failed constructor never transfers runtime ownership to this controller.
+      this.destroyed = true;
+      const errors = this.detachBindings();
+      if (this.pausedByController && this.runtime.state === 'paused') {
+        try {
+          this.runtime.resume();
+        } catch (resumeError) {
+          errors.push(resumeError);
+        }
+      }
+      this.pausedByController = false;
+      if (errors.length)
+        throw new AggregateError(
+          [error, ...errors],
+          'Runtime lifecycle initialization and rollback failed.',
+        );
+      throw error;
     }
-
-    if (options.runtime.ready) {
-      void options.runtime.ready.then(() => {
-        if (this.destroyed) return;
-        this.attachCanvas(options.canvas ?? options.runtime.canvas);
-        this.resizeNow();
-      }).catch((error: unknown) => {
-        if (options.onReadyError) options.onReadyError(error);
-        else console.error('[WGS] Runtime readiness failed.', error);
-      });
-    }
-
-    if (options.observeResize !== false) this.observeHostSize();
-    this.resizeNow();
   }
 
   get isDestroyed(): boolean {
@@ -93,21 +120,51 @@ export class RuntimeLifecycleController {
   }
 
   resizeNow(): void {
-    if (this.destroyed || !this.runtime.resize) return;
+    if (this.destroyed || this.runtime.state === 'starting' || !this.runtime.resize) return;
     const width = Math.floor(this.host.clientWidth);
     const height = Math.floor(this.host.clientHeight);
     if (width > 0 && height > 0) this.runtime.resize(width, height);
   }
 
-  async destroy(): Promise<void> {
-    if (this.destroyed) return;
+  /** Close immediately; all callers share completion or failure of the same cleanup. */
+  destroy(): Promise<void> {
+    if (this.destroyOperation) return this.destroyOperation;
     this.destroyed = true;
-    this.resizeObserver?.disconnect();
-    this.windowRef?.removeEventListener('resize', this.resizeNowBound);
-    this.documentRef?.removeEventListener('visibilitychange', this.handleVisibility);
-    this.attachCanvas(undefined);
+    // Publish before invoking external hooks, which may reenter destroy().
+    this.destroyOperation = Promise.resolve().then(() => this.performDestroy());
+    return this.destroyOperation;
+  }
+
+  private async performDestroy(): Promise<void> {
+    const errors = this.detachBindings();
+    try {
+      await this.runtime.destroy();
+    } catch (error) {
+      errors.push(error);
+    }
+    if (errors.length) throw new AggregateError(errors, 'Runtime lifecycle destruction failed.');
+  }
+
+  private detachBindings(): unknown[] {
+    const errors: unknown[] = [];
+    const observer = this.resizeObserver;
+    const canvas = this.canvas;
+    this.resizeObserver = undefined;
+    this.canvas = undefined;
+    const release = (cleanup: () => void): void => {
+      try {
+        cleanup();
+      } catch (error) {
+        errors.push(error);
+      }
+    };
+    release(() => observer?.disconnect());
+    release(() => this.windowRef?.removeEventListener('resize', this.resizeNowBound));
+    release(() => this.documentRef?.removeEventListener('visibilitychange', this.handleVisibility));
+    release(() => canvas?.removeEventListener('webglcontextlost', this.handleContextLost));
+    release(() => canvas?.removeEventListener('webglcontextrestored', this.handleContextRestored));
     this.pauseReasons.clear();
-    await this.runtime.destroy();
+    return errors;
   }
 
   private attachCanvas(canvas?: HTMLCanvasElement): void {
@@ -122,11 +179,11 @@ export class RuntimeLifecycleController {
   private readonly resizeNowBound = (): void => this.resizeNow();
 
   private observeHostSize(): void {
-    const factory = this.options.resizeObserverFactory ?? (
-      typeof ResizeObserver !== 'undefined'
+    const factory =
+      this.options.resizeObserverFactory ??
+      (typeof ResizeObserver !== 'undefined'
         ? (callback: ResizeObserverCallback) => new ResizeObserver(callback)
-        : undefined
-    );
+        : undefined);
     if (factory) {
       this.resizeObserver = factory(() => this.resizeNow());
       this.resizeObserver.observe(this.host);

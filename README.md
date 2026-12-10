@@ -16,17 +16,17 @@
 
 ## 2. Technology Stack
 
-| Area | Default | Optional |
-|---|---|---|
-| Language | TypeScript strict | Rust/WASM only after profiling |
-| Monorepo | pnpm workspace | — |
-| Build | Vite | — |
-| 2D Runtime | Phaser | PixiJS |
-| 3D Runtime | — | Three.js |
-| Physics | — | Rapier |
-| Multiplayer client | — | Colyseus |
-| Unit tests | Vitest | property/performance tests later |
-| Browser tests | Playwright | more browser engines later |
+| Area               | Default           | Optional                         |
+| ------------------ | ----------------- | -------------------------------- |
+| Language           | TypeScript strict | Rust/WASM only after profiling   |
+| Monorepo           | pnpm workspace    | —                                |
+| Build              | Vite              | —                                |
+| 2D Runtime         | Phaser            | PixiJS                           |
+| 3D Runtime         | —                 | Three.js                         |
+| Physics            | —                 | Rapier                           |
+| Multiplayer client | —                 | Colyseus                         |
+| Unit tests         | Vitest            | property/performance tests later |
+| Browser tests      | Playwright        | more browser engines later       |
 
 ## 3. Environment & Run
 
@@ -40,12 +40,12 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:5173` for the Gem Runner Phaser demo.
+Open `http://localhost:5173` for the Playroom game library. `pnpm dev` starts all three reference apps so the cards can open Gem Runner, Mosaic and Waypoint. Gem Runner remains available at `http://localhost:5173/gem-runner.html`.
 
 ## 4. Common Commands
 
 ```bash
-pnpm dev                    # run Phaser demo
+pnpm dev                    # run game library and all three games
 pnpm build                  # production build
 pnpm preview                # preview production build
 pnpm test                   # all Vitest unit tests
@@ -56,17 +56,59 @@ pnpm format                 # Prettier write
 pnpm format:check           # Prettier check
 pnpm quality                # typecheck + architecture + lint + tests + build
 pnpm verify                 # quality alias
-pnpm verify:full            # verify + Playwright E2E
+pnpm verify:full            # verify + development and release Playwright suites
+pnpm e2e:release            # production navigation, IndexedDB and Pixi/Three, after pnpm build:games
+pnpm perf:games             # production game performance, 3 runs per game/viewport
 
 pnpm exec playwright install chromium
 pnpm e2e
 
 pnpm wgs doctor
 pnpm wgs profiles
-pnpm wgs create my-puzzle --profile 2d-phaser-local
+pnpm wgs templates
+pnpm wgs create my-puzzle --template rules
+pnpm wgs create my-defense --template fixed-step
 ```
 
-The CLI currently scaffolds the Phaser local 2D profile only. Pixi/Three lifecycle adapters exist, but full Pixi/Three composition templates are not yet included.
+### Start a game from a template
+
+| Template           | Starting point                                                                     | Suitable for                     |
+| ------------------ | ---------------------------------------------------------------------------------- | -------------------------------- |
+| `rules`            | DOM puzzle, pure rules/application, undo, saves and replay                         | Board, card and turn-based games |
+| `fixed-step`       | Phaser tower defense, fixed ticks, ECS, pools, spatial queries and snapshot replay | Entity-heavy, real-time 2D games |
+| `phaser` (default) | Small Gem Runner Phaser reference                                                  | Simple real-time 2D prototypes   |
+
+```bash
+pnpm wgs create my-game --template rules --title "My Game"
+pnpm install --no-frozen-lockfile
+pnpm --filter @games/my-game dev
+```
+
+The generator isolates names, visible titles, save/replay identifiers and development ports, and retains reference tests. New apps live inside this workspace. See [the template guide](docs/implementation/GAME-TEMPLATES.md) for customization, verification and browser coverage. Pixi/Three/online/headless app templates remain unavailable.
+
+## Playable vertical slices
+
+- **Mosaic**: `pnpm dev:puzzle` at http://localhost:5174. 8×8 block puzzle with line clearing, combos, undo, save migration, resume and semantic replay.
+- **Waypoint**: `pnpm dev:tower-defense` at http://localhost:5175. Three-wave Phaser tower defense using ECS, projectile/effect pools, spatial targeting, and snapshot-based replay verification.
+- `pnpm build:games` builds all three independent static apps; `pnpm verify` includes those builds. `pnpm build` builds the library and Gem Runner as two HTML entries in `apps/demo/dist`.
+
+### Game library and deployment
+
+The library provides category filters, title/keyword search and direct game links without starting any game runtime on the homepage. Desktop uses three cards per row; narrow screens use one. The Phaser CLI template starts directly in the generated game and excludes library-only code.
+
+In development, game links retain the current hostname and use ports 5174/5175. If only `pnpm --filter @wgs/demo dev` is running, start Puzzle/Tower separately or use root `pnpm dev`. `VITE_PUZZLE_URL` and `VITE_TOWER_DEFENSE_URL` override destinations at build/server startup for custom hosting.
+
+For same-origin static hosting, run `pnpm build:games`, serve `apps/demo/dist` at the site root, `apps/puzzle/dist` under `/puzzle/`, and `apps/tower-defense/dist` under `/tower-defense/`. Puzzle and Tower use relative built asset URLs so subdirectory hosting works. Root `pnpm preview` previews only the library/Gem Runner output; the other game outputs must also be served or their destination overrides configured. These are separate static builds, not a bundled hosting service.
+
+See [controls, verification and benchmark results](docs/implementation/GAME-VERTICAL-SLICES-V1.5.0.md).
+
+For actual browser gameplay, run `pnpm perf:games`. It measures production builds on desktop/touch viewports, with raw observations and environment metadata. See [the performance baseline guide](docs/implementation/REAL-GAME-PERFORMANCE-V1.5.0.md) for metric definitions, initial budgets and device-coverage limits.
+
+Use `pnpm perf:games --runs 1 --game tower-defense --profile desktop --cpu-rate 4 --trace` for a focused timeline/CPU capture. [Full-frame diagnostics](docs/implementation/FULL-FRAME-DIAGNOSTICS.md) includes source-mapped hotspots, engine render phases and the required untraced comparison.
+
+The games share [scoped composition and browser lifetime APIs](docs/implementation/SHARED-COMPOSITION-REFERENCE.md). Their rules, saves and replay formats remain app-owned; no universal game superclass is required.
+
+Gem Runner also demonstrates [tick-addressed input](docs/implementation/TICK-INPUT-BOUNDARY.md): capture ordered action transitions, retain them across zero-step frames, and consume edges once at the assigned fixed tick.
 
 ## 5. Repository Structure
 
@@ -115,14 +157,14 @@ web-game-starter/
 
 ## 6. Package Selection Guide
 
-| If the game needs... | Use | Do not use it for... |
-|---|---|---|
-| Many entities with component-based updates | `@wgs/ecs` | every small board/card game by default |
-| Reuse high-churn objects | `@wgs/object-pool` | objects without measured allocation pressure |
-| Nearby 2D candidate lookup | `@wgs/spatial` | collision response or pathfinding |
-| Record semantic actions and replay ticks | `@wgs/replay` | raw DOM event recording or competitive anti-cheat |
-| Physics simulation | Rapier adapter | renderer responsibilities |
-| Multiplayer rooms | Colyseus adapter | authoritative server implementation (not included) |
+| If the game needs...                       | Use                | Do not use it for...                               |
+| ------------------------------------------ | ------------------ | -------------------------------------------------- |
+| Many entities with component-based updates | `@wgs/ecs`         | every small board/card game by default             |
+| Reuse high-churn objects                   | `@wgs/object-pool` | objects without measured allocation pressure       |
+| Nearby 2D candidate lookup                 | `@wgs/spatial`     | collision response or pathfinding                  |
+| Record semantic actions and replay ticks   | `@wgs/replay`      | raw DOM event recording or competitive anti-cheat  |
+| Physics simulation                         | Rapier adapter     | renderer responsibilities                          |
+| Multiplayer rooms                          | Colyseus adapter   | authoritative server implementation (not included) |
 
 ## 7. Documentation
 
@@ -153,19 +195,22 @@ Implemented source-level capabilities:
 - generic object pool with explicit reset/disposal ownership;
 - uniform 2D spatial hash with exact AABB/radius filtering;
 - semantic tick command log, end-of-tick snapshots and replay driver;
+- ordered browser action transitions and a bounded tick input queue, integrated into Gem Runner;
+- game-owned replay drivers in Mosaic and Waypoint, including Waypoint snapshot restoration and final-state hash verification;
 - prior V1.4 runtime, browser input, audio, logical scenes, asset and persistence foundations.
 
 Not included yet:
 
 - archetype/chunk ECS and deferred structural command buffer;
-- tick input queue integrating browser events with zero/multiple fixed steps;
-- automatic replay integration, state hashes, replay persistence and format migration;
+- automatic game-independent replay wiring, replay persistence and format migration;
 - Phaser GameObject pool and ECS-to-renderer binding;
 - collision response, navmesh, 3D spatial indexing;
 - full content build pipeline and CDN publisher;
 - complete Pixi/Three CLI templates;
-- puzzle and tower-defense vertical slices;
-- real registry install, generated lockfile, full Vitest run, production build and browser E2E for this V1.5 package.
+- production certification and target-device budgets for the included Puzzle and Tower Defense slices;
+- clean-clone/empty-cache installation and real-SDK acceptance for optional adapters.
+
+The development browser suite runs against Vite dev servers. The release suite checks built Hub navigation and assets, IndexedDB across tabs, and the pinned Pixi/Three adapters. Recursive typechecking includes those two adapters. See the [validation report](docs/VALIDATION-V1.5.0.md) for local results and the [release verification ADR](docs/adr/0034-persistence-replay-and-release-verification.md) for scope.
 
 See the [IDE Backlog](docs/implementation/IDE-IMPLEMENTATION-BACKLOG-V1.5.0.md) for exact tasks and acceptance criteria.
 

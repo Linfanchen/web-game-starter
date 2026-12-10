@@ -29,16 +29,32 @@ export class ObjectPool<TObject extends object> {
   constructor(private readonly options: ObjectPoolOptions<TObject>) {
     this.maxRetained = options.maxRetained ?? 256;
     const initialSize = options.initialSize ?? 0;
-    if (!Number.isInteger(initialSize) || initialSize < 0) throw new Error('initialSize must be a non-negative integer.');
-    if (!Number.isInteger(this.maxRetained) || this.maxRetained < 0) throw new Error('maxRetained must be a non-negative integer.');
+    if (!Number.isInteger(initialSize) || initialSize < 0)
+      throw new Error('initialSize must be a non-negative integer.');
+    if (!Number.isInteger(this.maxRetained) || this.maxRetained < 0)
+      throw new Error('maxRetained must be a non-negative integer.');
     if (initialSize > this.maxRetained) throw new Error('initialSize cannot exceed maxRetained.');
-    for (let index = 0; index < initialSize; index += 1) this.free.push(this.createObject());
+    try {
+      for (let index = 0; index < initialSize; index += 1) this.free.push(this.createObject());
+    } catch (error) {
+      // A failed constructor has no caller that can dispose the objects it already owns.
+      try {
+        this.clearIdle();
+      } catch (cleanup) {
+        throw new AggregateError(
+          [error, ...(cleanup instanceof AggregateError ? cleanup.errors : [cleanup])],
+          'ObjectPool prewarm and rollback failed.',
+        );
+      }
+      throw error;
+    }
   }
 
   acquire(): TObject {
     this.assertOpen();
     const object = this.free.pop() ?? this.createObject();
-    if (this.active.has(object)) throw new Error('Object pool invariant violated: object is already active.');
+    if (this.active.has(object))
+      throw new Error('Object pool invariant violated: object is already active.');
     this.active.add(object);
     return object;
   }
@@ -49,9 +65,13 @@ export class ObjectPool<TObject extends object> {
     try {
       this.options.reset?.(object);
     } catch (resetError) {
-      try { this.disposeObject(object); }
-      catch (disposeError) {
-        throw new AggregateError([resetError, disposeError], 'Pool reset and disposal both failed.');
+      try {
+        this.disposeObject(object);
+      } catch (disposeError) {
+        throw new AggregateError(
+          [resetError, disposeError],
+          'Pool reset and disposal both failed.',
+        );
       }
       throw resetError;
     }
@@ -67,10 +87,14 @@ export class ObjectPool<TObject extends object> {
   clearIdle(): void {
     const errors: unknown[] = [];
     while (this.free.length > 0) {
-      try { this.disposeObject(this.free.pop()!); }
-      catch (error) { errors.push(error); }
+      try {
+        this.disposeObject(this.free.pop()!);
+      } catch (error) {
+        errors.push(error);
+      }
     }
-    if (errors.length > 0) throw new AggregateError(errors, 'One or more pooled objects failed to dispose.');
+    if (errors.length > 0)
+      throw new AggregateError(errors, 'One or more pooled objects failed to dispose.');
   }
 
   /** Terminal disposal; active leases become invalid and must no longer be used. */
@@ -78,16 +102,22 @@ export class ObjectPool<TObject extends object> {
     if (this.disposed) return;
     this.disposed = true;
     const errors: unknown[] = [];
-    try { this.clearIdle(); } catch (error) {
+    try {
+      this.clearIdle();
+    } catch (error) {
       if (error instanceof AggregateError) errors.push(...error.errors);
       else errors.push(error);
     }
     for (const object of this.active) {
-      try { this.disposeObject(object); }
-      catch (error) { errors.push(error); }
+      try {
+        this.disposeObject(object);
+      } catch (error) {
+        errors.push(error);
+      }
     }
     this.active.clear();
-    if (errors.length > 0) throw new AggregateError(errors, 'ObjectPool disposal completed with errors.');
+    if (errors.length > 0)
+      throw new AggregateError(errors, 'ObjectPool disposal completed with errors.');
   }
 
   get stats(): ObjectPoolStats {

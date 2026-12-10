@@ -53,7 +53,7 @@ V1.0/V1.1
 是规模增长后才建设。所有性能数字均是建议验收预算，不是已有基准测试结果。所有
 TypeScript、SQL、YAML 片段是设计级接口与示例，需要在真实仓库实现和验证。
 
-------------------------------------------------------------------------
+---
 
 # 1. 定位、目标与非目标
 
@@ -74,7 +74,7 @@ SDK、平台 SDK 封装在边界处；将能够独立测试的游戏规则保留
 ## 1.2 支持范围
 
 | 类型                        | 建议实现                          | 复用基础设施                     | 优先级           |
-|-----------------------------|-----------------------------------|----------------------------------|------------------|
+| --------------------------- | --------------------------------- | -------------------------------- | ---------------- |
 | Block Puzzle / Merge / 三消 | Phaser + 本地模拟                 | 棋盘、命令、存档、输入、资源、UI | P0               |
 | 塔防 / Roguelike / 2D 动作  | Phaser + 固定步长                 | 实体、状态、战斗、地图、对象池   | P1               |
 | 放置 / 经营 / 工厂          | Phaser 或 PixiJS + Worker         | 数值、离线结算、地图、存档       | P1               |
@@ -100,7 +100,7 @@ MMO 或 AAA 级开放世界。并发容量要依真实负载测试确定。
 ## 1.4 成功指标
 
 | 目标             | 验收方式                                                                   |
-|------------------|----------------------------------------------------------------------------|
+| ---------------- | -------------------------------------------------------------------------- |
 | 新游戏只新增业务 | 由 CLI 生成模板，完成安装、运行、构建和测试                                |
 | 核心规则可测试   | Node 环境无需 DOM/Canvas/GPU 即可运行规则测试                              |
 | 可长期演进       | 公共 API 有版本、迁移说明、依赖检查、契约测试                              |
@@ -114,7 +114,7 @@ MMO 或 AAA 级开放世界。并发容量要依真实负载测试确定。
 commit、复核许可和路径。
 
 | 参考                                                                                                                                                  | 已公开的结构/特征                     | 应沉淀的框架能力                                           | 不直接继承                           |
-|-------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------|------------------------------------------------------------|--------------------------------------|
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------- | ------------------------------------ |
 | [OpenFrontIO](https://github.com/openfrontio/OpenFrontIO) · [Architecture](https://github.com/openfrontio/OpenFrontIO/blob/main/docs/Architecture.md) | 模拟引擎、API、共享规则库与 Worker    | simulation、确定性输入、快照、命令批次、状态哈希、架构测试 | 其 RTS 特定规则及整套多人设施        |
 | [PokeRogue](https://github.com/pagefaultgames/pokerogue) · [phases](https://github.com/pagefaultgames/pokerogue/tree/beta/src/phases)                 | 大量游戏内容与阶段化战斗              | phase runner、能力配置、内容校验、测试夹具                 | 同人 IP、角色资产及全局场景耦合      |
 | [Shapez](https://github.com/tobspr-games/shapez.io) · [社区版](https://github.com/tobspr-games/shapez-community-edition)                              | 自动化工厂、自研核心、规模化游戏对象  | 系统调度、地图网格、分块、对象索引、序列化、性能测试       | 原版老工具链、专属建筑逻辑           |
@@ -138,7 +138,7 @@ commit、复核许可和路径。
 
 ## 2.1 吸收方法：观察 → ADR → 契约 → 实现 → 验证
 
-``` mermaid
+```mermaid
 flowchart LR
   A[阅读上游文档和源码] --> B[提炼设计问题]
   B --> C[独立编写ADR与接口]
@@ -178,7 +178,7 @@ flowchart LR
 
 ## 3.2 逻辑架构
 
-``` mermaid
+```mermaid
 flowchart TB
   Game[游戏业务和内容]
   Compose[Composition Root]
@@ -216,7 +216,7 @@ Phaser、React、Node fs、浏览器全局对象或平台 SDK。
 ## 3.3 运行时配置 Profile
 
 | Profile           | Simulation driver           | Render          | Authority        | Storage            |
-|-------------------|-----------------------------|-----------------|------------------|--------------------|
+| ----------------- | --------------------------- | --------------- | ---------------- | ------------------ |
 | local-2d          | fixed-step 或 command-step  | Phaser          | 本地             | IndexedDB          |
 | local-3d          | fixed-step                  | Three.js        | 本地             | IndexedDB          |
 | local-turn        | command-step                | Phaser 或 React | 本地             | IndexedDB          |
@@ -231,7 +231,7 @@ online-turn；离线卡牌使用 local-turn，但复用规则。
 ## 3.4 依赖规则
 
 | 包               | 允许依赖                                    | 禁止依赖                    |
-|------------------|---------------------------------------------|-----------------------------|
+| ---------------- | ------------------------------------------- | --------------------------- |
 | kernel           | TypeScript/纯工具                           | 游戏业务、DOM、引擎、数据库 |
 | simulation       | kernel                                      | UI、SDK、网络传输           |
 | gameplay-\*      | kernel、simulation、其他模块公开契约（DAG） | 游戏应用、客户端适配器      |
@@ -251,7 +251,7 @@ server-only 进入 browser bundle。公开 API 通过 package exports
 
 ## 4.1 推荐 Monorepo 目录（目标态）
 
-``` text
+```text
 web-game-starter/
 ├── apps/
 │   ├── playground/                 # 框架诊断、组件演示、样例选择
@@ -349,7 +349,7 @@ kernel、simulation、content、persistence、runtime-phaser、web-infra、game-
 
 ## 4.2 单个游戏的目录
 
-``` text
+```text
 games/sky-defense/
 ├── src/
 │   ├── main.ts                     # 唯一浏览器入口
@@ -401,7 +401,7 @@ application/adapters。
 
 ## 4.3 包结构与发布
 
-``` text
+```text
 packages/simulation/
 ├── src/
 │   ├── clock/
@@ -436,8 +436,10 @@ packages/simulation/
 
 ## 5.1 模块职责与接口
 
-``` ts
-export interface Disposable { dispose(): void | Promise<void> }
+```ts
+export interface Disposable {
+  dispose(): void | Promise<void>;
+}
 export interface ModuleContext {
   readonly services: ServiceRegistry;
   readonly signal: AbortSignal;
@@ -457,7 +459,7 @@ ID、缺失依赖、循环依赖在启动前失败。
 
 ## 5.2 Composition Root
 
-``` ts
+```ts
 // 示例：接口和函数名由框架实现提供，不是现有 SDK API。
 export async function composeGame(config: GameConfig) {
   const root = createRootScope();
@@ -480,16 +482,18 @@ export async function composeGame(config: GameConfig) {
 业务对象应使用显式构造参数，而非到处调用 `getGlobalService()`。Registry
 只在组合根、模块装配及宿主边界使用；热路径通过明确引用访问。
 
-``` ts
+```ts
 class DamageResolver {
-  constructor(private readonly rng: RandomSource,
-              private readonly formulas: DamageFormula) {}
+  constructor(
+    private readonly rng: RandomSource,
+    private readonly formulas: DamageFormula,
+  ) {}
 }
 ```
 
 ## 5.3 生命周期状态
 
-``` mermaid
+```mermaid
 stateDiagram-v2
   [*] --> Created
   Created --> Installing
@@ -525,7 +529,7 @@ stateDiagram-v2
 
 ## 5.4 资源域
 
-``` ts
+```ts
 interface ResourceScope extends Disposable {
   add(resource: Disposable): void;
   defer(cleanup: () => void | Promise<void>): void;
@@ -548,7 +552,7 @@ JavaScript 执行。真正的 Mod 沙箱和第三方市场属于 P2，需要独�
 # 6. 设计模式与使用边界
 
 | 模式                    | 使用位置                         | 要解决的问题         | 禁止误用                |
-|-------------------------|----------------------------------|----------------------|-------------------------|
+| ----------------------- | -------------------------------- | -------------------- | ----------------------- |
 | Composition Root / DI   | bootstrap                        | 依赖可替换、测试注入 | 全局 Service Locator    |
 | Adapter                 | Phaser、Three、存储、平台 SDK    | 屏蔽外部接口变化     | 抽象完整引擎 API        |
 | Strategy                | 伤害、寻路、AI、匹配、计分       | 同类规则多实现       | 为一个固定公式造十个类  |
@@ -571,14 +575,23 @@ JavaScript 执行。真正的 Mod 沙箱和第三方市场属于 P2，需要独�
 
 ## 6.1 Strategy 示例：计分策略
 
-``` ts
-interface ScoreContext { cleared: number; combo: number }
-interface ScorePolicy { calculate(ctx: ScoreContext): number }
+```ts
+interface ScoreContext {
+  cleared: number;
+  combo: number;
+}
+interface ScorePolicy {
+  calculate(ctx: ScoreContext): number;
+}
 class ClassicScore implements ScorePolicy {
-  calculate(ctx: ScoreContext) { return ctx.cleared * 100 + ctx.combo * 20; }
+  calculate(ctx: ScoreContext) {
+    return ctx.cleared * 100 + ctx.combo * 20;
+  }
 }
 class TimedScore implements ScorePolicy {
-  calculate(ctx: ScoreContext) { return ctx.cleared * 80 + ctx.combo * 50; }
+  calculate(ctx: ScoreContext) {
+    return ctx.cleared * 80 + ctx.combo * 50;
+  }
 }
 ```
 
@@ -599,7 +612,7 @@ class TimedScore implements ScorePolicy {
 ## 7.1 三类时间
 
 | 时钟                | 用途                         | 禁止                                     |
-|---------------------|------------------------------|------------------------------------------|
+| ------------------- | ---------------------------- | ---------------------------------------- |
 | Simulation tick     | 战斗、位移、冷却、回合等规则 | 直接使用 Date.now 或帧间隔决定规则       |
 | Monotonic wall time | 帧测量、网络 RTT、UI 动画    | 当作可持久化绝对时间                     |
 | UTC server time     | 云存档、活动、订单、离线奖励 | 信任客户端自行修改的系统时间进行经济结算 |
@@ -608,7 +621,7 @@ class TimedScore implements ScorePolicy {
 
 ## 7.2 固定步长设计
 
-``` mermaid
+```mermaid
 flowchart LR
   A[采集输入] --> B[命令队列]
   B --> C[验证与固定Tick]
@@ -621,14 +634,16 @@ flowchart LR
 示例：客户端每帧调用一次 driver；模拟固定 60
 Hz，渲染按设备帧率。联机服务器拥有独立时钟，客户端不控制权威 tick。
 
-``` ts
+```ts
 class FixedStepDriver {
   private accumulator = 0;
   private tick = 0;
-  constructor(private readonly stepMs: number,
-              private readonly maxSteps: number,
-              private readonly simulate: (tick: number, dt: number) => void,
-              private readonly onOverload: (lostMs: number) => void) {}
+  constructor(
+    private readonly stepMs: number,
+    private readonly maxSteps: number,
+    private readonly simulate: (tick: number, dt: number) => void,
+    private readonly onOverload: (lostMs: number) => void,
+  ) {}
   advance(elapsedMs: number): number {
     const accepted = Math.max(0, Math.min(elapsedMs, 250));
     if (elapsedMs > accepted) this.onOverload(elapsedMs - accepted);
@@ -640,7 +655,7 @@ class FixedStepDriver {
       count++;
     }
     if (this.accumulator >= this.stepMs) {
-      const lost = this.accumulator - this.accumulator % this.stepMs;
+      const lost = this.accumulator - (this.accumulator % this.stepMs);
       this.accumulator -= lost;
       this.onOverload(lost);
     }
@@ -658,7 +673,7 @@ tick；放置游戏走专门的离线结算。
 ## 7.3 系统调度顺序
 
 | 阶段         | 职责                    | 约束                   |
-|--------------|-------------------------|------------------------|
+| ------------ | ----------------------- | ---------------------- |
 | input        | 接收已经排序的动作      | 外部 I/O 只入队        |
 | commands     | 校验与执行规则命令      | 不访问网络/数据库      |
 | pre-physics  | AI、移动意图、能力前置  | 不直接操作渲染         |
@@ -685,7 +700,7 @@ WASM 物理天然确定性。必要时用整数/定点数学，并把碰撞权�
 
 ## 8.1 命令契约
 
-``` ts
+```ts
 interface CommandEnvelope<T extends string, P> {
   type: T;
   commandId: string;
@@ -698,8 +713,7 @@ interface RuleCommandContext {
   readonly tick: number;
   readonly actorId: string; // 联机时来自已认证会话
 }
-type RuleResult<T> = { ok: true; value: T } |
-  { ok: false; code: string; retryable: boolean };
+type RuleResult<T> = { ok: true; value: T } | { ok: false; code: string; retryable: boolean };
 ```
 
 命令表示意图，例如
@@ -710,7 +724,7 @@ actorId、检查命令体、游戏阶段、拥有权、资源、冷却、范围�
 
 ## 8.2 领域事件
 
-``` ts
+```ts
 interface DomainEvent<T extends string, P> {
   eventId: string;
   type: T;
@@ -728,7 +742,7 @@ UI、音效、回放、统计；监听器不得改变本次命令的结果。对
 不同总线隔离：
 
 | 总线               | 范围        | 语义                                 |
-|--------------------|-------------|--------------------------------------|
+| ------------------ | ----------- | ------------------------------------ |
 | Command dispatch   | 单局/单世界 | 有序、明确结果                       |
 | Domain events      | 单局        | 提交后的同步批次通知；处理器隔离错误 |
 | UI notifications   | 客户端      | 可合并、节流、丢弃旧投影             |
@@ -741,7 +755,7 @@ match/tick/序号生成；不是随机 UUID 直接加入规则哈希。
 
 战斗、关卡结算、回合使用显式阶段：
 
-``` mermaid
+```mermaid
 stateDiagram-v2
   [*] --> Prepare
   Prepare --> AwaitInput
@@ -762,7 +776,7 @@ stage data；保存待执行阶段 ID
 ## 8.4 状态分区
 
 | 状态                     | 所有者                       | 持久化           |
-|--------------------------|------------------------------|------------------|
+| ------------------------ | ---------------------------- | ---------------- |
 | MatchState / WorldState  | Simulation                   | 快照/回放        |
 | PlayerProfile            | 平台服务                     | PostgreSQL       |
 | Inventory / GameProgress | 对应游戏领域（在线由服务端） | 游戏专属状态     |
@@ -783,13 +797,30 @@ React store。网络状态亦不是业务模型的替代品。
 ECS-lite。账户、订单、任务管理仍是普通领域模型。不要强迫所有对象都是 ECS
 Entity。
 
-``` ts
-interface EntityRef { id: number; generation: number }
-interface Position { x: number; y: number; z?: number }
-interface Health { current: number; maximum: number }
-interface Velocity { x: number; y: number }
-interface Team { teamId: number }
-interface Lifetime { remainingTicks: number }
+```ts
+interface EntityRef {
+  id: number;
+  generation: number;
+}
+interface Position {
+  x: number;
+  y: number;
+  z?: number;
+}
+interface Health {
+  current: number;
+  maximum: number;
+}
+interface Velocity {
+  x: number;
+  y: number;
+}
+interface Team {
+  teamId: number;
+}
+interface Lifetime {
+  remainingTicks: number;
+}
 interface System {
   readonly id: string;
   readonly phase: SystemPhase;
@@ -803,7 +834,7 @@ Entity ID 与 generation 组合避免对象销毁后 ID
 
 ## 9.2 World 接口
 
-``` ts
+```ts
 interface WorldAccess {
   exists(ref: EntityRef): boolean;
   read<T>(ref: EntityRef, key: ComponentKey<T>): Readonly<T> | undefined;
@@ -846,7 +877,7 @@ archetype 建立组件，禁止把引用共享给每个敌人导致血量同步�
 ## 10.1 场景责任
 
 | 场景           | 责任                                    |
-|----------------|-----------------------------------------|
+| -------------- | --------------------------------------- |
 | Boot           | 检查设备/能力、建立运行时、加载最小配置 |
 | Preload        | 加载首屏资源、错误重试、显示进度        |
 | Menu           | 选关、模式、设置、继续存档              |
@@ -861,9 +892,13 @@ HUD、切换相机或断线恢复。
 
 ## 10.2 SceneTransition
 
-``` ts
+```ts
 interface ScenePort {
-  show(sceneId: string, params: Readonly<Record<string, unknown>>, signal: AbortSignal): Promise<void>;
+  show(
+    sceneId: string,
+    params: Readonly<Record<string, unknown>>,
+    signal: AbortSignal,
+  ): Promise<void>;
   hide(sceneId: string): Promise<void>;
 }
 ```
@@ -896,7 +931,7 @@ Promise 覆盖当前画面。
 ## 11.1 模块清单及不变量
 
 | 模块        | 核心数据                | 公开命令/查询             | 事件                        | 不变量                           | 优先级 |
-|-------------|-------------------------|---------------------------|-----------------------------|----------------------------------|--------|
+| ----------- | ----------------------- | ------------------------- | --------------------------- | -------------------------------- | ------ |
 | board       | Board、Cell、Tile       | Place/Swap/Move、getBoard | BoardChanged、ComboResolved | 格子占用唯一、边界合法           | P0     |
 | turns       | TurnState、ActionQueue  | EndTurn、SubmitAction     | TurnStarted/Ended           | 当前 actor 合法、动作数不为负    | P1     |
 | combat      | Health、DamageSpec      | ApplyDamage、Heal         | DamageApplied、EntityDied   | HP 范围、死亡一次                | P1     |
@@ -918,7 +953,7 @@ Promise 覆盖当前画面。
 步骤：检查来源/目标 → 基础伤害 → 有序伤害修正 → 防御/护盾 → 舍入与上下限
 → 更新 HP → 死亡判定 → 提交事件。具体公式由游戏策略注入。
 
-``` ts
+```ts
 interface DamageSpec {
   source: EntityRef;
   target: EntityRef;
@@ -940,7 +975,7 @@ RNG。测试护盾、免疫、溢出、死亡、同 tick 多次伤害、负伤�
 
 技能定义示意：
 
-``` json
+```json
 {
   "id": "ability.fireball",
   "version": 1,
@@ -984,11 +1019,16 @@ NPC 降频。大规模服务端 NPC 使用预算调度。LLM NPC
 
 ## 12.2 PlaceTower 命令示例
 
-``` ts
-interface PlaceTowerPayload { towerType: string; cell: { x: number; y: number } }
+```ts
+interface PlaceTowerPayload {
+  towerType: string;
+  cell: { x: number; y: number };
+}
 class PlaceTowerHandler {
-  constructor(private readonly match: TowerDefenseMatch,
-              private readonly catalog: TowerCatalog) {}
+  constructor(
+    private readonly match: TowerDefenseMatch,
+    private readonly catalog: TowerCatalog,
+  ) {}
   execute(cmd: CommandEnvelope<'tower.place', PlaceTowerPayload>, ctx: RuleCommandContext) {
     const def = this.catalog.get(cmd.payload.towerType);
     if (!def) return { ok: false, code: 'UNKNOWN_TOWER', retryable: false } as const;
@@ -1003,7 +1043,7 @@ class PlaceTowerHandler {
 `TowerPlaced`
 事件。对于阻断路径的塔，寻路策略由游戏实现。失败不产生资源扣减。
 
-``` mermaid
+```mermaid
 sequenceDiagram
   participant U as HUD/玩家
   participant Q as Command Dispatcher
@@ -1038,7 +1078,7 @@ sequenceDiagram
 ## 13.1 服务清单与所有权
 
 | 服务              | 主要职责                       | 生命周期      | P0 默认         |
-|-------------------|--------------------------------|---------------|-----------------|
+| ----------------- | ------------------------------ | ------------- | --------------- |
 | AssetManager      | manifest、加载、引用计数、释放 | App / Scene   | 是              |
 | InputManager      | 设备输入 → Action              | App / Context | 是              |
 | AudioManager      | 音效、音乐、混音、解锁         | App / Scene   | 是              |
@@ -1057,7 +1097,7 @@ sequenceDiagram
 
 ## 13.2 AssetManager
 
-``` ts
+```ts
 interface AssetDescriptor {
   id: string;
   type: 'texture' | 'atlas' | 'audio' | 'font' | 'model' | 'json' | 'shader';
@@ -1093,7 +1133,7 @@ interface AssetPort {
 
 ## 13.3 InputManager
 
-``` ts
+```ts
 interface InputAction {
   action: string;
   phase: 'pressed' | 'held' | 'released';
@@ -1135,7 +1175,7 @@ GPU 资源。运行时探测能力而非通过 UA
 ## 13.6 浏览器生命周期
 
 | 事件               | 离线游戏             | 联机游戏                                 |
-|--------------------|----------------------|------------------------------------------|
+| ------------------ | -------------------- | ---------------------------------------- |
 | hidden             | 暂停或按玩法保存     | 停止不必要渲染，连接策略不改变服务器规则 |
 | visible            | 恢复并重设帧计时     | 校验序号、必要时重同步                   |
 | offline            | 本地继续、标记未同步 | 进入断线状态                             |
@@ -1154,7 +1194,7 @@ CLI/Profile 显式启用后才安装和构建的扩展。P1/P2
 表示支持优先级，不表示默认安装。
 
 | 层           | 基础默认                   | 可选 Adapter / 扩展                                       |
-|--------------|----------------------------|-----------------------------------------------------------|
+| ------------ | -------------------------- | --------------------------------------------------------- |
 | Language     | TypeScript strict          | Rust/WASM 仅性能实证后                                    |
 | Build        | Vite、pnpm workspace       | 任务缓存工具按需                                          |
 | 2D           | Phaser                     | PixiJS（替代性 2D Renderer，不与 Phaser 默认并装）        |
@@ -1171,7 +1211,7 @@ CLI/Profile 显式启用后才安装和构建的扩展。P1/P2
 
 ## 14.2 运行时最小契约
 
-``` ts
+```ts
 interface PresentationRuntime<TSnapshot> extends Disposable {
   mount(target: unknown, scope: ResourceScope): Promise<void>;
   render(previous: TSnapshot, current: TSnapshot, alpha: number): void;
@@ -1214,7 +1254,7 @@ Three.js 只在选择 3D Runtime Profile 时安装；Rapier
 可以只使用 Three.js；需要物理时才额外启用 Rapier。 未选择 3D/物理
 Profile 的 2D 游戏不安装这两个包，也不将其打入 Bundle。
 
-``` text
+```text
 runtime-three/src/
 ├── renderer/
 ├── scene/
@@ -1265,7 +1305,7 @@ worldGeneration，忽略旧 world 回复。
 
 ## 15.1 Content Pack
 
-``` json
+```json
 {
   "gameId": "sky-defense",
   "contentVersion": "1.0.0",
@@ -1287,7 +1327,7 @@ match 固定内容版本，不能被运营热更新中途改变。游戏重开�
 ## 15.2 配置分层
 
 | 配置           | 示例                          | 生效方式     |
-|----------------|-------------------------------|--------------|
+| -------------- | ----------------------------- | ------------ |
 | Build config   | 平台、启用 adapter            | 编译时       |
 | Game config    | gameId、profile、坐标系、tick | 启动时       |
 | Content pack   | 道具、关卡、技能、平衡        | 每局固定版本 |
@@ -1301,7 +1341,7 @@ Remote config
 
 ## 15.3 资产构建
 
-``` mermaid
+```mermaid
 flowchart LR
   A[源素材与授权元数据] --> B[转换/压缩/图集]
   B --> C[生成尺寸/哈希/manifest]
@@ -1323,7 +1363,7 @@ flowchart LR
 
 ## 15.4 Content CLI
 
-``` bash
+```bash
 pnpm content:validate --game sky-defense
 pnpm assets:build --game sky-defense
 pnpm content:pack --game sky-defense --version 1.0.0
@@ -1337,7 +1377,7 @@ path、错误码及修复提示；失败退出码非零，CI 阻止发布。
 
 ## 16.1 存档结构
 
-``` ts
+```ts
 interface SaveEnvelope<T> {
   gameId: string;
   slotId: string;
@@ -1358,7 +1398,7 @@ payload 计算，检测损坏；它不是防篡改机制。高价值线上状态
 ## 16.2 存储策略
 
 | 数据       | 默认实现                         | 限制                     |
-|------------|----------------------------------|--------------------------|
+| ---------- | -------------------------------- | ------------------------ |
 | 用户设置   | localStorage 或 IndexedDB        | 小数据，异常处理         |
 | 存档、快照 | IndexedDB                        | 事务、配额错误、用户清理 |
 | 大回放     | IndexedDB / 对象存储             | 配额与保留策略           |
@@ -1372,7 +1412,7 @@ revision 与 previous 备份 →
 
 ## 16.3 迁移链
 
-``` ts
+```ts
 type Migration = (oldPayload: unknown) => unknown;
 class SaveMigrator {
   constructor(private readonly steps: ReadonlyMap<number, Migration>) {}
@@ -1400,7 +1440,7 @@ schema；原始存档保留备份。未知内容版本应加载兼容包或明�
 revision，展示两份存档的进度、时间、设备；玩家选择或进行游戏特定合并。不能对余额、道具、付费内容做通用
 last-write-wins。云保存失败可继续本地游玩，但明确未同步。
 
-``` mermaid
+```mermaid
 sequenceDiagram
   participant C as Client
   participant S as Save API
@@ -1439,7 +1479,7 @@ pause、seek、speed。不可确定性游戏记录权威快照和必要事件，
 ## 17.1 网络模式选择
 
 | 模式                      | 适合                     | 主要设计                            |
-|---------------------------|--------------------------|-------------------------------------|
+| ------------------------- | ------------------------ | ----------------------------------- |
 | Command/response          | 棋类、卡牌、回合         | 权威命令、版本、超时                |
 | Snapshot + interpolation  | IO、动作、赛车           | 服务器固定 tick、状态复制、缓冲插值 |
 | Prediction/reconciliation | 对延迟敏感的角色控制     | 输入序号、ack、重放未确认输入       |
@@ -1451,7 +1491,7 @@ P1 默认 Colyseus 房间 +
 
 ## 17.2 进程职责
 
-``` mermaid
+```mermaid
 flowchart TB
   C[Web Client] -->|HTTPS| P[Platform API / FastAPI]
   C -->|WSS| R[Game Server / Node + Colyseus]
@@ -1470,7 +1510,7 @@ HTTP 每帧发送移动指令。
 
 ## 17.3 房间生命周期
 
-``` mermaid
+```mermaid
 stateDiagram-v2
   [*] --> Created
   Created --> Waiting
@@ -1495,7 +1535,7 @@ Room 只负责连接、消息路由、tick 调度与状态投影；GameMatch
 
 ## 17.4 协议设计
 
-``` ts
+```ts
 interface ClientCommandMessage {
   protocolVersion: number;
   matchId: string;
@@ -1529,7 +1569,7 @@ interface SnapshotHeader {
 
 ## 17.5 连接和重连
 
-``` mermaid
+```mermaid
 sequenceDiagram
   participant C as Client
   participant P as Platform API
@@ -1591,7 +1631,7 @@ UI 隐藏，必须不发送数据。跨世界迁移、分区一致性属于独�
 gameId、配置、排行榜、进度、订单商品、权限和运营内容。匿名本地游戏不强制登录，也不强制访问平台
 API。
 
-``` text
+```text
 apps/platform-api/
 ├── app/
 │   ├── main.py
@@ -1619,7 +1659,7 @@ router/service/repository/model/schema（简单模块不必空建全套目录）
 ## 18.2 数据表规格
 
 | 表                  | 主键/关键字段                                                              | 关键约束与索引                                                       |
-|---------------------|----------------------------------------------------------------------------|----------------------------------------------------------------------|
+| ------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | users               | id, status, created_at                                                     | PK；账号唯一规则在 identity 表                                       |
 | user_identities     | user_id, provider, subject                                                 | UNIQUE(provider, subject)                                            |
 | games               | id, slug, status, config_version                                           | slug UNIQUE                                                          |
@@ -1643,7 +1683,7 @@ router/service/repository/model/schema（简单模块不必空建全套目录）
 
 SQL 迁移示例（只展示复合键与乐观锁原则，完整 schema 随平台模块实现）：
 
-``` sql
+```sql
 create table game_players (
     game_id uuid not null references games(id),
     user_id uuid not null references users(id),
@@ -1675,7 +1715,7 @@ scope，不依赖用户传来的任意 gameId 作为权限依据。
 ## 18.3 REST API 契约
 
 | 方法与路径                                     | 作用       | 核心输入                  | 输出/约束                  |
-|------------------------------------------------|------------|---------------------------|----------------------------|
+| ---------------------------------------------- | ---------- | ------------------------- | -------------------------- |
 | POST /v1/auth/guest                            | 匿名会话   | device nonce              | token、guest id；限流      |
 | GET /v1/games/{gameId}/manifest                | 游戏配置   | client version            | 内容与功能版本             |
 | GET /v1/games/{gameId}/me                      | 游戏档案   | auth                      | profile、entitlements      |
@@ -1697,7 +1737,7 @@ scope，不依赖用户传来的任意 gameId 作为权限依据。
 
 ## 19.1 Platform SDK
 
-``` ts
+```ts
 interface PlatformCapabilities {
   rewardedAds: boolean;
   interstitialAds: boolean;
@@ -1734,7 +1774,7 @@ entitlement 并写 outbox。退款和撤销按业务规则处理并留审计。
 ## 19.4 运营能力
 
 | 能力     | P1                                  | P2                      |
-|----------|-------------------------------------|-------------------------|
+| -------- | ----------------------------------- | ----------------------- |
 | 排行榜   | 单游戏/赛季、可信分数               | 地区/好友榜、反作弊复审 |
 | 成就     | 事件触发、一次发放                  | 多阶段成就              |
 | 活动     | 定时内容配置、奖励上限              | 分群、活动编排          |
@@ -1756,7 +1796,7 @@ game scope。
 ## 20.1 日志与指标
 
 | 维度   | 指标/字段                                              | 说明                |
-|--------|--------------------------------------------------------|---------------------|
+| ------ | ------------------------------------------------------ | ------------------- |
 | 客户端 | frameTime P50/P95、long task、load duration            | 采样，不每帧上报    |
 | 模拟   | tickDuration、tickLag、entityCount、queueDepth         | 按 profile          |
 | 网络   | RTT、jitter、reconnect、snapshotBytes                  | 不把 RTT 当单向延迟 |
@@ -1789,7 +1829,7 @@ fixture、录制回放。生产构建剔除作弊入口，在线生产服务器�
 
 ## 21.1 TypeScript 基线
 
-``` json
+```json
 {
   "compilerOptions": {
     "strict": true,
@@ -1852,7 +1892,7 @@ timeout、AbortSignal、清理及重试策略。
 
 ## 21.5 根目录 scripts 契约
 
-``` json
+```json
 {
   "scripts": {
     "dev": "pnpm --filter @wgs/demo-puzzle dev",
@@ -1875,7 +1915,7 @@ timeout、AbortSignal、清理及重试策略。
 ## 22.1 测试分层
 
 | 类型          | 对象        | 示例                               |
-|---------------|-------------|------------------------------------|
+| ------------- | ----------- | ---------------------------------- |
 | Unit          | 纯规则      | 2048 合并、塔防扣费、战斗公式      |
 | Property      | 规则不变量  | 棋盘合法性、资源非负、同种子复现   |
 | Contract      | 端口/适配器 | IndexedDB/Memory store、SDK、协议  |
@@ -1894,7 +1934,7 @@ FakeClock、SeededRandom、MemoryRepository、FakeAssetPort、FakePlatformAdapte
 clock。所有 fake 遵循与 production adapter 相同的契约测试，防止 mock
 与实际行为偏离。
 
-``` ts
+```ts
 // Vitest 设计示例
 it('placing a tower on an occupied cell leaves money unchanged', () => {
   const match = createTowerDefenseFixture({ seed: 42, gold: 100 });
@@ -1951,7 +1991,7 @@ it('placing a tower on an occupied cell leaves money unchanged', () => {
 `performance-budget.json`，记录设备、浏览器、分辨率、场景、实体数、网络与采样时长。
 
 | 指标             | 2D 休闲初始目标                 | 中型 2D/轻量 3D 初始目标           |
-|------------------|---------------------------------|------------------------------------|
+| ---------------- | ------------------------------- | ---------------------------------- |
 | 首屏必要压缩资源 | ≤3 MB                           | ≤8 MB（首场景）                    |
 | 可操作时间       | 代表设备与网络下 ≤5 s           | ≤8 s，按内容拆包                   |
 | 稳态帧时间       | P95 ≤16.7 ms（60 FPS 目标）     | 桌面目标 16.7 ms；低端模式 33.3 ms |
@@ -1986,7 +2026,7 @@ tick lag、CPU、RSS、GC 和带宽；根据 P95/P99
 ## 24.1 安全基线
 
 | 威胁               | 控制措施                                   |
-|--------------------|--------------------------------------------|
+| ------------------ | ------------------------------------------ |
 | 客户端篡改         | 权威服务端校验输入和结算                   |
 | 请求重放           | sequence、epoch、幂等键、短期 ticket       |
 | 越权               | 认证主体 + game scope + 对象级权限         |
@@ -2019,7 +2059,7 @@ URL、commit、license
 
 ## 25.1 CI pipeline
 
-``` mermaid
+```mermaid
 flowchart LR
   A[PR] --> B[冻结依赖安装]
   B --> C[lint/type/架构]
@@ -2049,7 +2089,7 @@ flowchart LR
 
 ## 25.2 初始低成本部署
 
-``` text
+```text
 Internet
   ├── CDN / static origin ── game-web immutable assets
   └── Nginx (TLS)
@@ -2095,7 +2135,7 @@ runbook：关闭新建房间、冻结有风险的付费/奖励、恢复服务、
 能力已经完成。
 
 | 阶段           | 交付物                                             | 退出验收                                           |
-|----------------|----------------------------------------------------|----------------------------------------------------|
+| -------------- | -------------------------------------------------- | -------------------------------------------------- |
 | S0 工程骨架    | workspace、CI、tsconfig、依赖规则、README、ADR     | clean clone install/typecheck/lint/test/build 通过 |
 | S1 核心        | module host、scope、clock、command、event、testkit | 无浏览器规则测试、启动失败回滚、重复 dispose       |
 | S2 2D 基础设施 | Phaser adapter、scene、输入、资源、音频、设置      | Boot→Menu→Game→Result；重开无资源泄漏              |
@@ -2116,7 +2156,7 @@ SDK；如果目标是多人 IO，则优先 S7。框架稳定 API 的发布至少
 ## 26.2 P0 模块实施任务（开发顺序）
 
 | ID  | 模块        | 依赖        | 具体任务                               | 验收                           |
-|-----|-------------|-------------|----------------------------------------|--------------------------------|
+| --- | ----------- | ----------- | -------------------------------------- | ------------------------------ |
 | F01 | Repo        | 无          | pnpm、TS strict、CI、architecture rule | 新环境一键安装构建             |
 | F02 | Kernel      | F01         | Result、Scope、ModuleHost、错误契约    | 重复释放、依赖环、启动失败测试 |
 | F03 | Simulation  | F02         | clock、driver、seed、commands/events   | 固定 tick 与 replay fixture    |
@@ -2140,13 +2180,13 @@ SDK；如果目标是多人 IO，则优先 S7。框架稳定 API 的发布至少
 
 开发第二款游戏时记录：新增业务文件数、修改共享包次数、复制旧游戏代码情况、接入时间、出现的抽象漏洞。如果每款游戏都必须改框架内部，就重审边界；若一项设计只服务一个游戏，留在业务模块而非强行晋升框架。
 
-------------------------------------------------------------------------
+---
 
 # 附录 A：项目生成器及开发新游戏流程
 
 ## A.1 CLI 命令设计
 
-``` bash
+```bash
 pnpm wgs create sky-defense --template action-2d --profile local-2d
 pnpm wgs doctor --game sky-defense
 pnpm wgs dev --game sky-defense
@@ -2160,7 +2200,7 @@ pnpm wgs package --game sky-defense --target web
 
 ## A.2 Game Manifest
 
-``` ts
+```ts
 export default defineGame({
   id: 'sky-defense',
   title: 'Sky Defense',
@@ -2182,7 +2222,7 @@ export default defineGame({
 
 ## A.3 生成后的工作流程
 
-``` mermaid
+```mermaid
 flowchart LR
   A[选择模板和profile] --> B[生成项目]
   B --> C[设计玩法与领域状态]
@@ -2199,7 +2239,7 @@ flowchart LR
 ## A.4 模板必须包含的闭环
 
 | 模板             | 实现闭环                                                 | 明确业务占位             |
-|------------------|----------------------------------------------------------|--------------------------|
+| ---------------- | -------------------------------------------------------- | ------------------------ |
 | puzzle-2d        | start → place/merge → score → game over → restart → save | 独特棋盘规则、内容、美术 |
 | action-2d        | move → enemies → damage → win/lose → restart             | 敌人、关卡、技能、难度   |
 | turn-based       | turn → submit → resolve → end → replay                   | 行动规则、卡牌和 AI      |
@@ -2212,7 +2252,7 @@ flowchart LR
 # 附录 B：ADR 初始清单
 
 | ADR | 决策                       | 备选                 | 理由                       | 重审条件                 |
-|-----|----------------------------|----------------------|----------------------------|--------------------------|
+| --- | -------------------------- | -------------------- | -------------------------- | ------------------------ |
 | 001 | TypeScript + Vite + pnpm   | 自研工具链           | 低成本且可多包复用         | 构建瓶颈实测             |
 | 002 | Phaser 默认 2D             | PixiJS / 自研 Canvas | 完整场景/输入/音频能力     | 游戏渲染需求超出         |
 | 003 | Three.js + Rapier 可选 3D  | Babylon / PlayCanvas | 适合独立轻量 Web3D         | 需要其他引擎特性         |
@@ -2234,7 +2274,7 @@ ADR
 # 附录 C：公共模块接口索引与交付映射
 
 | 包               | 建议公开接口                                                         | 主要测试                 | 负责人边界 |
-|------------------|----------------------------------------------------------------------|--------------------------|------------|
+| ---------------- | -------------------------------------------------------------------- | ------------------------ | ---------- |
 | kernel           | ModuleHost, ResourceScope, Result, ServiceRegistry                   | lifecycle/graph          | 生命周期   |
 | simulation       | SimulationDriver, TickContext, RandomSource, CommandBus, PhaseRunner | determinism/commands     | 规则执行   |
 | world            | WorldAccess, EntityRef, ComponentKey, SystemScheduler                | entity/generation/query  | 实体与系统 |
@@ -2279,7 +2319,7 @@ S0 时建立 `docs/research/upstream-locks.md`，为每个采用的参考记录
 commit、相关文件、许可证、测试和验证结论。
 
 | 资料                                                                      | 建议阅读任务                                           |
-|---------------------------------------------------------------------------|--------------------------------------------------------|
+| ------------------------------------------------------------------------- | ------------------------------------------------------ |
 | https://github.com/openfrontio/OpenFrontIO/blob/main/docs/Architecture.md | engine、engine-api、engine-lib、Worker、模拟与表现边界 |
 | https://github.com/openfrontio/OpenFrontIO/blob/main/CLAUDE.md            | 架构限制、代码包与测试约束                             |
 | https://github.com/pagefaultgames/pokerogue/tree/beta/src/phases          | 阶段调度与复杂战斗内容，分析耦合后独立设计             |
@@ -2325,9 +2365,9 @@ V1.0 的目标是建立可复用的游戏工程底座；V1.1
 平台账户、支付、广告、排行榜等属于第五个可选边界：**Platform
 Services**。它们不能进入游戏规则内核。
 
-``` mermaid
+```mermaid
 flowchart TB
-  subgraph APP[Game Composition] 
+  subgraph APP[Game Composition]
     GAME[Game Rules + Content + Presentation]
     PROFILE[Game Profile / Module Manifest]
   end
@@ -2361,7 +2401,7 @@ flowchart TB
 ## 27.2 必须坚持的七条架构原则
 
 | 原则           | MUST / SHOULD 规则                                   | 解决的问题                      |
-|----------------|------------------------------------------------------|---------------------------------|
+| -------------- | ---------------------------------------------------- | ------------------------------- |
 | 核心最小化     | MUST：Kernel 不依赖引擎、DOM、数据库、网络 SDK       | 防止底层被具体技术锁死          |
 | 能力组合       | MUST：非所有游戏必需的能力通过 profile/manifest 装配 | 避免所有游戏背负完整复杂度      |
 | 依赖单向       | MUST：依赖图为 DAG，禁止循环引用                     | 避免大型工程耦合                |
@@ -2373,7 +2413,7 @@ flowchart TB
 ## 27.3 关键架构决策
 
 | 决策     | V1.1 结论                        | 说明                                             |
-|----------|----------------------------------|--------------------------------------------------|
+| -------- | -------------------------------- | ------------------------------------------------ |
 | 架构形态 | 模块化单体 + 多包边界            | 代码模块化不等于拆微服务                         |
 | 依赖注入 | Composition Root + 显式构造注入  | 不使用全局 Service Locator 作为默认模式          |
 | 模块加载 | 构建期静态注册优先               | 运行时任意下载 JS 插件不是默认能力               |
@@ -2407,7 +2447,7 @@ Profile**，而不是无限动态化。
 ## 28.1 模块分类
 
 | 类型              | 示例                                              | 默认是否启用 | 能否被游戏替换                 |
-|-------------------|---------------------------------------------------|--------------|--------------------------------|
+| ----------------- | ------------------------------------------------- | ------------ | ------------------------------ |
 | Kernel Module     | module host、resource scope、logger port          | 必须         | 只能通过兼容版本升级           |
 | Runtime Module    | Phaser、Three.js、Browser、Worker                 | Profile 选择 | 可以                           |
 | Capability Module | simulation、ECS、persistence、audio               | 按 Profile   | 可以替换 Adapter               |
@@ -2420,7 +2460,7 @@ Profile**，而不是无限动态化。
 每个模块必须声明稳定
 ID、版本、依赖、提供能力、可选依赖、冲突能力、生命周期和配置 Schema。
 
-``` ts
+```ts
 export type ModuleId = string & { readonly __brand: 'ModuleId' };
 export type CapabilityId = string & { readonly __brand: 'CapabilityId' };
 
@@ -2478,11 +2518,11 @@ Provider。若多个模块提供同一能力，必须在配置中选择一个，
 
 ## 28.4 依赖解析流程
 
-``` mermaid
+```mermaid
 flowchart TD
   A[读取 Game Manifest] --> B[校验 Schema 与版本]
-  B --> C[收集显式模块] 
-  C --> D[展开 requires] 
+  B --> C[收集显式模块]
+  C --> D[展开 requires]
   D --> E{依赖是否满足?}
   E -- 否 --> X[失败并报告缺失模块/版本]
   E -- 是 --> F[检查 conflicts 与重复 provides]
@@ -2501,7 +2541,7 @@ not found”。
 推荐状态：`discovered -> validated -> registered -> initialized -> started -> ready -> stopping -> disposed`。失败状态为
 `failed`，失败原因和已完成步骤保留在诊断记录中。
 
-``` ts
+```ts
 interface ModuleHost {
   resolve(modules: readonly GameModule[]): ResolvedModuleGraph;
   register(graph: ResolvedModuleGraph): void;
@@ -2539,7 +2579,7 @@ AppScope、SessionScope、WorldScope、SceneScope、EntityScope、EffectScope。
 Scope 的生命周期不得超过父 Scope。
 
 | 资源                                      | 默认 Owner              | 释放时机           |
-|-------------------------------------------|-------------------------|--------------------|
+| ----------------------------------------- | ----------------------- | ------------------ |
 | WebSocket / Room Session                  | SessionScope            | 离开房间/断线终止  |
 | World / ECS Store                         | WorldScope              | 退出对局/卸载世界  |
 | Phaser Scene、Pixi Container、Three Scene | SceneScope              | Scene 卸载         |
@@ -2556,7 +2596,7 @@ AbortSignal 或等效取消令牌。
 Registry 仅允许出现在 Composition Root、Module Host
 和基础设施装配边界。业务类使用 constructor injection。
 
-``` ts
+```ts
 class WaveDirector {
   constructor(
     private readonly clock: SimulationClock,
@@ -2575,7 +2615,7 @@ FakeClock、FakeSpawner 和 FixtureCatalog。
 能力可用性必须是显式结果，而不是用 `if (window.someApi)`
 散落在业务代码。
 
-``` ts
+```ts
 type CapabilityState<T> =
   | { status: 'available'; value: T }
   | { status: 'unavailable'; reason: 'not-installed' | 'unsupported' | 'permission-denied' }
@@ -2594,7 +2634,7 @@ Driver、Authority、Persistence、Network、Platform Capabilities。
 ## 29.1 六个正交维度
 
 | 维度              | 可选值示例                                                   | 决定什么                   |
-|-------------------|--------------------------------------------------------------|----------------------------|
+| ----------------- | ------------------------------------------------------------ | -------------------------- |
 | Renderer          | Phaser、PixiJS、Three.js、Headless                           | 画面和渲染宿主             |
 | Simulation Driver | fixed-step、command-step、turn-step、elapsed-settlement      | 规则如何推进               |
 | Authority         | local、server-authoritative、deterministic-replica           | 谁对规则结果拥有最终决定权 |
@@ -2607,7 +2647,7 @@ Driver、Authority、Persistence、Network、Platform Capabilities。
 ## 29.2 推荐 Profile
 
 | Profile ID               | Renderer       | Simulation                      | Authority                                   | Network                 | 典型游戏                 |
-|--------------------------|----------------|---------------------------------|---------------------------------------------|-------------------------|--------------------------|
+| ------------------------ | -------------- | ------------------------------- | ------------------------------------------- | ----------------------- | ------------------------ |
 | `local-puzzle-2d`        | Phaser/Pixi    | command-step                    | local                                       | none                    | 2048、Block Puzzle、三消 |
 | `local-action-2d`        | Phaser         | fixed-step                      | local                                       | none                    | 跑酷、动作、塔防         |
 | `local-sim-2d`           | Phaser/Pixi    | fixed-step + offline settlement | local                                       | optional cloud-save     | 放置、工厂经营           |
@@ -2636,7 +2676,7 @@ RTS/策略类游戏。它不天然防作弊，也不适合所有实时动作游�
 
 ## 29.4 Simulation Port
 
-``` ts
+```ts
 interface SimulationDriver {
   readonly mode: 'fixed-step' | 'command-step' | 'turn-step' | 'elapsed-settlement';
   start(): Promise<void> | void;
@@ -2668,7 +2708,7 @@ tick。
 System
 注册声明：`id`、`phase`、`before`、`after`、`requiresComponents`、`writesComponents`、`frequency`、`priority`。启动时拓扑排序并检查冲突。
 
-``` ts
+```ts
 interface SystemDescriptor {
   id: string;
   phase: 'input' | 'commands' | 'pre-physics' | 'physics' | 'post-physics' | 'lifecycle' | 'commit';
@@ -2689,7 +2729,7 @@ interface SystemDescriptor {
 
 所有玩家输入必须经过明确流水线，UI 不能直接修改领域状态。
 
-``` mermaid
+```mermaid
 flowchart LR
   A[Input Adapter] --> B[Intent Mapping]
   B --> C[Schema Validation]
@@ -2708,7 +2748,7 @@ Schema、Precondition、Handler、Commit。服务器端重新构造 actor
 
 ## 30.2 Command Envelope
 
-``` ts
+```ts
 interface CommandEnvelope<TType extends string, TPayload> {
   readonly type: TType;
   readonly commandId: string;
@@ -2747,7 +2787,7 @@ interface CommandResult<T> {
 ## 30.4 Event Taxonomy
 
 | 事件类别          | 例子                                  | 交付语义                         |
-|-------------------|---------------------------------------|----------------------------------|
+| ----------------- | ------------------------------------- | -------------------------------- |
 | Simulation Fact   | EntityDied、WaveCompleted             | 同一模拟提交批次内有序           |
 | UI Notification   | ShowDamageNumber、OpenResultPanel     | 可节流、可合并、不可反向修改规则 |
 | Integration Event | PurchaseGranted、MatchResultCommitted | 后端至少一次、幂等消费、Outbox   |
@@ -2776,7 +2816,7 @@ interface CommandResult<T> {
 
 Phase 应是可序列化状态，不是持有一堆闭包的 Promise 队列。
 
-``` ts
+```ts
 interface PhaseDefinition<TState> {
   readonly id: string;
   enter(state: TState, ctx: PhaseContext): PhaseTransition | void;
@@ -2818,7 +2858,7 @@ Promise、回调、运行时对象。动画由 Presentation
 ECS 是处理大量实体与系统组合的工具，不是所有游戏的强制结构。
 
 | 场景             | 推荐模型                           | 理由                               |
-|------------------|------------------------------------|------------------------------------|
+| ---------------- | ---------------------------------- | ---------------------------------- |
 | 2048、棋盘、三消 | 数组/网格 + 纯规则函数             | 数据规模小、规则清晰               |
 | 卡牌、战棋       | Aggregate/Entity + Turn System     | 行为与状态关系明确                 |
 | 2D 塔防          | 混合：关卡领域模型 + ECS 敌人/子弹 | 高频实体使用 ECS，关卡规则普通模型 |
@@ -2834,8 +2874,11 @@ Storage Adapter。
 
 EntityRef 必须防止 ID 复用造成旧引用指向新实体：
 
-``` ts
-interface EntityRef { readonly index: number; readonly generation: number }
+```ts
+interface EntityRef {
+  readonly index: number;
+  readonly generation: number;
+}
 ```
 
 网络实体另有 `networkId`；业务角色另有稳定 `playerId`；三者不能混为一个
@@ -2901,7 +2944,7 @@ chunk 混用。
 ## 31.7 空间索引
 
 | 索引                    | 适用场景                  | 注意事项                     |
-|-------------------------|---------------------------|------------------------------|
+| ----------------------- | ------------------------- | ---------------------------- |
 | Uniform Grid            | 2D 大量近邻查询、塔防、IO | 网格尺寸要基准测试           |
 | Quadtree                | 2D 分布密度差异大         | 动态插入/删除成本需测量      |
 | Spatial Hash            | 动态物体、碰撞候选集      | 哈希冲突要正确处理           |
@@ -2915,7 +2958,7 @@ chunk 混用。
 ## 32.1 网络模型决策矩阵
 
 | 模型                          | 服务端职责                  | 客户端职责           | 适合                 | 主要风险               |
-|-------------------------------|-----------------------------|----------------------|----------------------|------------------------|
+| ----------------------------- | --------------------------- | -------------------- | -------------------- | ---------------------- |
 | Request/Response              | 校验命令、返回结果          | 提交动作、呈现结果   | 棋类、回合、异步游戏 | 请求重复、冲突         |
 | Server Authoritative Realtime | 固定 tick、碰撞、伤害、结算 | 输入采样、预测、插值 | 竞技 IO、动作、赛车  | 服务端成本、延迟       |
 | Deterministic Lockstep        | 排序/转发输入、校验/快照    | 确定性复现模拟       | RTS、部分策略        | 漂移、作弊、慢玩家拖累 |
@@ -2925,7 +2968,7 @@ chunk 混用。
 
 ## 32.2 Transport 与 Protocol 分离
 
-``` ts
+```ts
 interface RealtimeTransport {
   connect(url: string, options: ConnectOptions, signal: AbortSignal): Promise<void>;
   send(message: Uint8Array | string): SendResult;
@@ -2945,7 +2988,7 @@ schema 不依赖具体连接库。二进制编码必须有 JSON 调试表示和�
 
 ## 32.3 消息 Envelope
 
-``` ts
+```ts
 interface WireEnvelope<TType extends string, TPayload> {
   protocolVersion: number;
   messageType: TType;
@@ -3037,7 +3080,7 @@ CPU、快照字节数、连接数、GC、网络带宽、尾延迟。禁止仅凭
 资源管理不是简单 `load(url)`。它需要
 Manifest、Bundle、Dependency、Reference、Cancellation、Progress、Cache、Release。
 
-``` ts
+```ts
 interface AssetDescriptor {
   id: string;
   type: 'texture' | 'audio' | 'font' | 'model' | 'tilemap' | 'data';
@@ -3104,7 +3147,7 @@ AssetPack/Atlas、压缩纹理和 CDN，具体格式按浏览器兼容矩阵选�
 
 ## 33.5 资产构建管线
 
-``` mermaid
+```mermaid
 flowchart LR
   A[Source Assets] --> B[Validate Names / License / Metadata]
   B --> C[Optimize / Atlas / Compress]
@@ -3125,7 +3168,7 @@ hash、版本、尺寸、格式、依赖、许可证/归属记录、源文件引
 内容定义包括关卡、角色、敌人、道具、技能、波次、平衡参数、文本、掉落表。规则实现由受信任
 TypeScript 代码执行；JSON/YAML 内容只声明数据，不执行任意脚本。
 
-``` ts
+```ts
 interface ContentPackManifest {
   gameId: string;
   contentVersion: string;
@@ -3153,7 +3196,7 @@ Pack，不直接写游戏运行时内存。
 ## 34.1 持久化数据分层
 
 | 数据                       | Owner             | 存储                   | 一致性要求         |
-|----------------------------|-------------------|------------------------|--------------------|
+| -------------------------- | ----------------- | ---------------------- | ------------------ |
 | User Settings              | 客户端设置服务    | IndexedDB/localStorage | 最终一致，可重置   |
 | Single-player Save         | Game Save Adapter | IndexedDB              | 原子写入、版本迁移 |
 | Match Snapshot             | 服务端对局服务    | PostgreSQL/对象存储    | 服务端权威、可恢复 |
@@ -3163,7 +3206,7 @@ Pack，不直接写游戏运行时内存。
 
 ## 34.2 Save Envelope
 
-``` ts
+```ts
 interface SaveEnvelope<T> {
   format: 'wgs-save';
   formatVersion: number;
@@ -3195,7 +3238,7 @@ Store/文件策略，不将所有数据塞入 localStorage。
 
 迁移必须是有序、可测试的纯函数：
 
-``` ts
+```ts
 type SaveMigration = (input: unknown) => MigrationResult;
 interface MigrationDescriptor {
   from: number;
@@ -3244,7 +3287,7 @@ ID、起始 snapshot、命令序列、关键 checkpoint、最终状态 hash。
 游戏规则只依赖抽象能力，不直接导入 Stripe、Google Play、广告 SDK、分析
 SDK、账号供应商。平台服务负责身份、订单、权益、排行榜、广告请求和遥测。
 
-``` ts
+```ts
 interface AccountPort {
   getSession(signal?: AbortSignal): Promise<AccountSession | null>;
   signIn(method: SignInMethod): Promise<AccountSession>;
@@ -3256,7 +3299,7 @@ interface EntitlementPort {
 }
 interface LeaderboardPort {
   submit(input: ScoreSubmission): Promise<SubmissionResult>;
-  getTop(query: LeaderboardQuery): Promise<LeaderboardPage>
+  getTop(query: LeaderboardQuery): Promise<LeaderboardPage>;
 }
 ```
 
@@ -3293,7 +3336,7 @@ schema、默认值、版本、有效期、灰度范围和回滚策略。配置�
 ## 36.1 错误分类
 
 | 类别                       | 例子                   | 处理方式                         |
-|----------------------------|------------------------|----------------------------------|
+| -------------------------- | ---------------------- | -------------------------------- |
 | User/Rule Rejection        | 余额不足、目标不可达   | Result + 稳定业务码，不抛异常    |
 | Recoverable Infrastructure | CDN 超时、断线         | 有限重试、降级、可恢复 UI        |
 | Content/Schema Error       | 关卡引用缺失、配置越界 | 开发/CI 阻断，生产安全失败       |
@@ -3305,10 +3348,8 @@ schema、默认值、版本、有效期、灰度范围和回滚策略。配置�
 
 ## 36.2 统一 Result 类型
 
-``` ts
-type Result<T, E> =
-  | { ok: true; value: T }
-  | { ok: false; error: E };
+```ts
+type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
 
 interface AppError {
   code: string;
@@ -3332,7 +3373,7 @@ token、支付凭证、完整个人资料、原始聊天隐私内容。开发日
 ## 36.4 游戏可观测性指标
 
 | 范畴       | 指标                                               | 用途               |
-|------------|----------------------------------------------------|--------------------|
+| ---------- | -------------------------------------------------- | ------------------ |
 | Frame      | FPS、frame time p50/p95、long task                 | 画面流畅度         |
 | Simulation | tick duration、tick lag、dropped render time       | 模拟是否跟得上     |
 | Memory     | JS heap、GPU resource estimate、asset cache        | 内存泄漏和资源压力 |
@@ -3352,7 +3393,7 @@ RTT、最近错误。生产模式默认关闭或通过受控权限开启。
 ## 36.6 测试金字塔
 
 | 层           | 测什么                             | 必须覆盖的风险 |
-|--------------|------------------------------------|----------------|
+| ------------ | ---------------------------------- | -------------- |
 | Unit         | 规则函数、命令、迁移、配置 Schema  | 规则正确性     |
 | Property     | 随机输入、不变量、边界             | 隐藏边界 bug   |
 | Determinism  | seed + command replay              | 状态复现       |
@@ -3404,7 +3445,7 @@ V1.0 目录是目标态能力清单，不要求每个目录第一天都成为独
 
 P0 可先采用以下较少的包：
 
-``` text
+```text
 packages/
 ├── contracts/          # IDs、Result、Clock/Logger/Storage Ports、公共 Schema
 ├── kernel/             # Module Host、Scope、DI、Lifecycle
@@ -3436,7 +3477,7 @@ tools/
 ## 37.2 依赖规则矩阵
 
 | 层                     | 可以依赖                                                         | 禁止依赖                        |
-|------------------------|------------------------------------------------------------------|---------------------------------|
+| ---------------------- | ---------------------------------------------------------------- | ------------------------------- |
 | contracts              | 语言基础、轻量 schema                                            | kernel、runtime、游戏、平台     |
 | kernel                 | contracts                                                        | 引擎、业务、浏览器、数据库      |
 | simulation             | contracts、kernel 公共 Port                                      | Renderer、UI、Transport、数据库 |
@@ -3471,7 +3512,7 @@ tools/
 ## 37.5 兼容性策略
 
 | 变更                        | 版本规则                                     |
-|-----------------------------|----------------------------------------------|
+| --------------------------- | -------------------------------------------- |
 | 修复不改变公开语义的 bug    | Patch                                        |
 | 新增可选 API/能力           | Minor                                        |
 | 删除/改名公开 API、改变语义 | Major                                        |
@@ -3601,7 +3642,7 @@ Kernel，必须说明为什么这是通用契约，而不是把业务塞入内�
 ## 38.9 P0 / P1 / P2 冻结边界
 
 | 优先级 | 必须建设                                                                                                                                        | 不应提前建设                                      |
-|--------|-------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------|
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | P0     | 工程门禁、Kernel、Module Host、Simulation 基础、Command、Content Schema、Phaser Runtime、资源/输入/音频、IndexedDB Save、Testkit、Observability | 自研 ECS 高级存储、Rollback、插件市场、分布式世界 |
 | P1     | ECS/World、地图 Chunk、Combat、Inventory、Quest、Replay、Server Authoritative Room、Three/Rapier Adapter                                        | 万人世界、复杂跨区迁移、任意脚本沙箱              |
 | P2     | Worker 并行、Interest Management 深化、World Shard、Mod 沙箱、热更新、编辑器、跨区服务                                                          | 未经负载证明的微服务拆分                          |
@@ -3625,7 +3666,7 @@ Kernel，必须说明为什么这是通用契约，而不是把业务塞入内�
 ## 39.1 V1.1 源码研究结果映射
 
 | 上游项目                | 本轮进一步核查到的事实/结构                                                                                                                    | 转化到 WGS 的设计                                                                   | 需要避免的误用                                                                         |
-|-------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | OpenFrontIO             | `engine`、`engine-api`、`engine-lib`、`shared`、`zbin` 分层；模拟在 Worker；API 契约与 Layer Boundary Tests；Intent 被服务端按 turn 汇总后执行 | 纯模拟核心、宿主注入地图资源、独立 API Schema、架构边界测试、可回放命令流           | 它的客户端确定性副本是特定 RTS 选择，不代表竞技实时游戏都应客户端权威                  |
 | PixiJS Puzzling Potions | `screens`、`popups`、`match3`、`ui`、`utils` 分区；Bundle 资源加载；设置/分数持久化；动画与视觉效果                                            | Screen/Popup 分层、Match3 规则和 Piece View 分离、Asset Bundle、Settings/Stats Port | Figma 素材有明确不可直接复用说明；GSAP 许可需另核查                                    |
 | PixiJS Open Games       | 仓库是多个独立游戏集合，不是单一大框架；包含 Bubble Shooter 与 Match-3 示例                                                                    | 用于模板与单款游戏结构学习，不把示例强行拼成通用内核                                | 不把其游戏专属代码当作通用基础设施                                                     |
@@ -3640,7 +3681,7 @@ Kernel，必须说明为什么这是通用契约，而不是把业务塞入内�
 ## 39.2 关键 ADR 清单
 
 | ADR     | 决策主题              | 当前建议                            | 需要验证的条件           |
-|---------|-----------------------|-------------------------------------|--------------------------|
+| ------- | --------------------- | ----------------------------------- | ------------------------ |
 | ADR-001 | Monorepo 与模块化单体 | pnpm workspace                      | 包边界和 CI 时间         |
 | ADR-002 | Kernel 最小职责       | contracts + lifecycle + scope       | 是否出现真实跨应用消费者 |
 | ADR-003 | Module Manifest       | 静态注册、依赖 DAG                  | 是否需要运行时动态插件   |
@@ -3691,7 +3732,7 @@ ADR。未完成前只标注“架构参考”，不能标注“源码已复刻�
 ## 39.4 风险清单
 
 | 风险         | 表现                     | 防护                            |
-|--------------|--------------------------|---------------------------------|
+| ------------ | ------------------------ | ------------------------------- |
 | 框架过度设计 | 空包、空接口、抽象层太多 | 以真实游戏消费者驱动能力进入 P0 |
 | 万能 Kernel  | 玩法规则进入核心         | Kernel 只保留稳定生命周期和契约 |
 | 过度 ECS 化  | 简单玩法难调试           | ECS 可选，按性能数据采用        |
@@ -3769,7 +3810,7 @@ V1.1 将 V1.0
 40–64
 章为准。尚未进行完整源码审计、实现、编译、性能测试或生产发布，不能把设计规格当成已经可用的框架产品。
 
-------------------------------------------------------------------------
+---
 
 # V1.2 深化：从架构蓝图到可实施的工程契约
 
@@ -3810,7 +3851,7 @@ V1.1 将 V1.0
 - 附录 V1.2-D：架构评审清单。
 - 附录 V1.2-E：风险、取舍和不做清单。
 
-------------------------------------------------------------------------
+---
 
 # 40. V1.2 目标与架构决策优先级
 
@@ -3842,7 +3883,7 @@ V1.2 的目标不是把所有能力都实现，而是让工程团队能够明确
 ## 40.3 三类抽象规则
 
 | 类别         | 规则                                        | 示例                                                |
-|--------------|---------------------------------------------|-----------------------------------------------------|
+| ------------ | ------------------------------------------- | --------------------------------------------------- |
 | 稳定契约     | 跨多个游戏、变化较少，必须定义公共 API      | `Clock`、`RandomSource`、`SaveStore`、`InputAction` |
 | 可替换适配器 | 外部库/平台有更换可能，定义 Port 和 Adapter | Phaser、Three、IndexedDB、Colyseus、支付平台        |
 | 游戏内部实现 | 规则只服务于某款游戏，不进入公共框架        | 某款游戏的 Boss AI、特殊连击、独有关卡机制          |
@@ -3855,7 +3896,7 @@ V1.2 的目标不是把所有能力都实现，而是让工程团队能够明确
 框架不能只有抽象接口。每个 P0 能力必须指定一个默认实现和一个可替换边界。
 
 | 能力          | P0 默认                         | 可替换实现                                | 进入替换的触发条件                  |
-|---------------|---------------------------------|-------------------------------------------|-------------------------------------|
+| ------------- | ------------------------------- | ----------------------------------------- | ----------------------------------- |
 | 2D Runtime    | Phaser Adapter                  | PixiJS Adapter                            | 渲染需求、性能或工作流不适合 Phaser |
 | Simulation    | 主线程 FixedStep/Command Driver | Worker、Node Server Driver                | 主线程预算或权威边界要求            |
 | Storage       | IndexedDB Adapter               | Memory、LocalStorage（仅轻量设置）、Cloud | 平台或同步要求                      |
@@ -3869,14 +3910,14 @@ V1.2 的目标不是把所有能力都实现，而是让工程团队能够明确
 不能为了“支持所有可能”预先实现所有
 Adapter。接口可以先在使用点定义，出现第二个实现时再提升到稳定公共契约。
 
-------------------------------------------------------------------------
+---
 
 # 41. 基础设施能力矩阵与边界冻结
 
 ## 41.1 分层责任表
 
 | 层                | 负责什么                                      | 不负责什么                   | 变化频率 |
-|-------------------|-----------------------------------------------|------------------------------|----------|
+| ----------------- | --------------------------------------------- | ---------------------------- | -------- |
 | Kernel            | 生命周期、Scope、模块契约、结果类型、基础错误 | 游戏规则、引擎 API、账户业务 | 极低     |
 | Simulation        | Tick、命令、随机源、系统阶段、状态提交        | DOM、渲染、网络传输          | 低       |
 | World             | Entity/Component、空间查询、Chunk             | UI、支付、账户               | 中       |
@@ -3890,7 +3931,7 @@ Adapter。接口可以先在使用点定义，出现第二个实现时再提升�
 ## 41.2 P0/P1/P2 冻结矩阵
 
 | 设施        | P0 必须实现                              | P1 按游戏需要                  | P2 规模化                 |
-|-------------|------------------------------------------|--------------------------------|---------------------------|
+| ----------- | ---------------------------------------- | ------------------------------ | ------------------------- |
 | Kernel      | ModuleHost、Scope、错误、Logger Port     | 动态能力探测增强               | 受限第三方插件            |
 | Simulation  | Clock、Command、Seeded RNG、固定步长     | Rollback、Worker Simulation    | 并行模拟                  |
 | World       | 简单棋盘/对象模型                        | ECS-lite、Spatial Index、Chunk | 大世界分区                |
@@ -3917,7 +3958,7 @@ Adapter。接口可以先在使用点定义，出现第二个实现时再提升�
 Kernel
 只定义它真正需要的抽象；游戏模块和平台服务分别拥有自己的领域模型。
 
-------------------------------------------------------------------------
+---
 
 # 42. Module Manifest、依赖解析与启动事务
 
@@ -3939,7 +3980,7 @@ Kernel
 
 ## 42.2 TypeScript Manifest 示例
 
-``` ts
+```ts
 type RuntimeEnvironment = 'browser' | 'worker' | 'node' | 'server';
 
 interface ModuleDependency {
@@ -3975,7 +4016,7 @@ Manifest 是静态声明；模块实现不允许在 `install`
 
 ## 42.3 依赖解析算法
 
-``` text
+```text
 1. 收集 Composition Root 提供的模块实例
 2. 校验模块 ID 唯一、版本格式、API 主版本
 3. 根据当前 Game Profile 过滤不适用模块
@@ -3993,7 +4034,7 @@ Manifest 是静态声明；模块实现不允许在 `install`
 
 ## 42.4 启动事务
 
-``` mermaid
+```mermaid
 flowchart TD
   A[Resolve Manifest] --> B{Validation passed?}
   B -- No --> X[Return diagnostics]
@@ -4017,7 +4058,7 @@ errors；清理失败不能覆盖原始启动错误。
 ## 42.5 模块启动阶段
 
 | 阶段    | 允许操作                                | 禁止操作                 |
-|---------|-----------------------------------------|--------------------------|
+| ------- | --------------------------------------- | ------------------------ |
 | resolve | 读 manifest、解析依赖、验证 profile     | 执行游戏代码、访问浏览器 |
 | install | 注册服务、命令、事件处理器、内容 schema | 开始游戏循环、创建房间   |
 | start   | 建立连接、预加载必需资源、启动 worker   | 未验证内容就接受玩家操作 |
@@ -4037,7 +4078,7 @@ errors；清理失败不能覆盖原始启动错误。
 
 ## 42.7 失败诊断格式
 
-``` ts
+```ts
 interface ModuleDiagnostic {
   code:
     | 'MODULE_DUPLICATE_ID'
@@ -4060,13 +4101,13 @@ interface ModuleDiagnostic {
 CLI 和启动诊断必须显示模块 ID、版本、依赖路径和建议修复动作，不只打印
 `Cannot start module`。
 
-------------------------------------------------------------------------
+---
 
 # 43. 服务注册、依赖注入与资源 Scope
 
 ## 43.1 Service Token
 
-``` ts
+```ts
 export interface Token<T> {
   readonly key: symbol;
   readonly description: string;
@@ -4084,7 +4125,7 @@ export const SAVE_STORE = createToken<SaveStore>('SaveStore');
 注册和解析只发生在 Composition Root/Module
 Host。领域类使用构造函数注入：
 
-``` ts
+```ts
 class SaveProgress {
   constructor(
     private readonly store: SaveStore,
@@ -4103,7 +4144,7 @@ class SaveProgress {
 ## 43.2 生命周期 Scope
 
 | Scope         | 创建时机      | 释放时机             | 典型资源                          |
-|---------------|---------------|----------------------|-----------------------------------|
+| ------------- | ------------- | -------------------- | --------------------------------- |
 | Application   | 页面/进程启动 | 页面/进程退出        | Logger、配置、平台 SDK            |
 | Game Session  | 新游戏会话    | 退出主菜单或关闭会话 | Input Mapping、Save Context       |
 | Match/World   | 新对局/世界   | 对局结束或离开世界   | Simulation、World、网络房间       |
@@ -4115,7 +4156,7 @@ class SaveProgress {
 
 ## 43.3 ResourceScope 规则
 
-``` ts
+```ts
 interface Disposable {
   dispose(): void | Promise<void>;
 }
@@ -4146,13 +4187,13 @@ Port 只表达业务需要的最小操作，不要复制底层 SDK 的全部方�
 `LeaderboardPort.submitScore()` 不应该暴露厂商 SDK 的 40 个接口。Adapter
 负责翻译、重试、超时、错误码映射和数据脱敏。
 
-------------------------------------------------------------------------
+---
 
 # 44. Command、Event 与事务语义
 
 ## 44.1 命令处理流水线
 
-``` mermaid
+```mermaid
 flowchart LR
   A[Command Input] --> B[Parse]
   B --> C[Authenticate Actor]
@@ -4175,7 +4216,7 @@ flowchart LR
 单机模拟中，一个 Command Handler
 要么完成其规则状态变更，要么保持原状态。简单规则使用先校验再写入；复杂规则使用局部副本/变更集：
 
-``` ts
+```ts
 interface StateMutation<TState> {
   readonly nextState: TState;
   readonly events: readonly DomainEvent<string, unknown>[];
@@ -4207,7 +4248,7 @@ interface CommandHandler<TCommand, TState> {
 在线结算、购买、领奖、云存档提交等命令需要
 `idempotencyKey`。服务端按用户/游戏/业务范围建立唯一约束，重复请求返回首次结果。客户端生成的键只用于去重，不代表权限证明。
 
-------------------------------------------------------------------------
+---
 
 # 45. Runtime Host、调度器与 Worker 模型
 
@@ -4216,7 +4257,7 @@ interface CommandHandler<TCommand, TState> {
 Runtime Host
 将模块系统、模拟驱动、渲染驱动、输入、资源和平台能力装配成可运行实例。它不实现具体玩法。
 
-``` ts
+```ts
 interface RuntimeHost {
   readonly status: 'created' | 'starting' | 'ready' | 'stopping' | 'disposed';
   start(): Promise<void>;
@@ -4230,13 +4271,9 @@ interface RuntimeHost {
 Pause
 使用原因集合而不是单个布尔值，避免一个系统恢复时意外解除另一个系统的暂停：
 
-``` ts
+```ts
 type PauseReason =
-  | 'user'
-  | 'document-hidden'
-  | 'network-disconnected'
-  | 'modal-blocking'
-  | 'debugger';
+  'user' | 'document-hidden' | 'network-disconnected' | 'modal-blocking' | 'debugger';
 ```
 
 联机客户端暂停仅暂停本地呈现/输入，服务端模拟继续运行；本地单机是否暂停规则由
@@ -4245,7 +4282,7 @@ Profile 指定。
 ## 45.2 主线程与 Worker 的边界
 
 | 工作                    | 默认线程           | 原因                                   |
-|-------------------------|--------------------|----------------------------------------|
+| ----------------------- | ------------------ | -------------------------------------- |
 | DOM、菜单、焦点、无障碍 | Main               | 浏览器 DOM 限制                        |
 | Canvas/WebGL 渲染       | Main（按引擎能力） | 渲染上下文与引擎运行时                 |
 | 轻量本地模拟            | Main               | 减少消息开销、便于调试                 |
@@ -4259,7 +4296,7 @@ Worker 是部署位置，不是业务模块。`Simulation`
 
 ## 45.3 Worker Message Contract
 
-``` ts
+```ts
 type SimulationRequest =
   | { type: 'INIT'; sessionId: string; seed: number; contentVersion: string }
   | { type: 'COMMAND_BATCH'; tick: number; commands: SerializedCommand[] }
@@ -4288,7 +4325,7 @@ type SimulationResponse =
 - 统计队列长度、消息大小、往返耗时和丢弃数量。
 - 竞技服务端不能因为客户端慢就跳过权威命令；应限速、拒绝或断开异常客户端。
 
-------------------------------------------------------------------------
+---
 
 # 46. ECS-lite 默认实现与演进
 
@@ -4307,7 +4344,7 @@ SoA：
 ## 46.2 Sparse Set 选择理由
 
 | 维度         | Sparse Set   | Archetype          |
-|--------------|--------------|--------------------|
+| ------------ | ------------ | ------------------ |
 | 实现复杂度   | 较低         | 高                 |
 | 组件动态增删 | 方便         | 需要迁移 Archetype |
 | 连续内存遍历 | 中等         | 通常更好           |
@@ -4320,7 +4357,7 @@ SoA：
 
 ## 46.3 System Scheduler
 
-``` ts
+```ts
 interface SystemDescriptor {
   id: string;
   phase: SystemPhase;
@@ -4348,7 +4385,7 @@ interface SystemDescriptor {
 组件序列化必须有 schema
 version。运行时组件结构可调整，但存档迁移器负责旧版本映射。组件字段不允许依赖类实例原型、函数、引擎对象或浏览器对象。
 
-------------------------------------------------------------------------
+---
 
 # 47. World、Chunk、流式加载与兴趣区域
 
@@ -4364,7 +4401,7 @@ version。运行时组件结构可调整，但存档迁移器负责旧版本映�
 
 ## 47.2 Chunk 生命周期
 
-``` mermaid
+```mermaid
 stateDiagram-v2
   [*] --> Unloaded
   Unloaded --> Requested
@@ -4404,13 +4441,13 @@ Chunk Manifest 至少包含：
 
 多人游戏兴趣区域根据玩家位置、视野、队伍、交互距离和游戏规则过滤复制对象。服务端为每个客户端生成可见状态集合。客户端发送的视野范围只能作为提示，不可作为安全授权。远距离状态可以降频，但关键战斗状态不能因降频丢失。
 
-------------------------------------------------------------------------
+---
 
 # 48. Persistence：存档协议、原子写入和云同步
 
 ## 48.1 存档 Envelope
 
-``` ts
+```ts
 interface SaveEnvelope<T> {
   format: 'wgs-save';
   formatVersion: number;
@@ -4446,7 +4483,7 @@ IndexedDB 是默认游戏存档存储。推荐写入流程：
 
 ## 48.3 迁移管线
 
-``` ts
+```ts
 interface SaveMigration {
   from: number;
   to: number;
@@ -4466,7 +4503,7 @@ interface SaveMigration {
 ## 48.4 云存档冲突
 
 | 场景                             | 策略                       |
-|----------------------------------|----------------------------|
+| -------------------------------- | -------------------------- |
 | 云端 revision 更高，本地无新改动 | 下载云端                   |
 | 本地 revision 更高且用户离线     | 暂存本地，联网后提交       |
 | 两端都修改同一游戏进度           | 按游戏语义合并或显示冲突   |
@@ -4483,13 +4520,13 @@ interface SaveMigration {
 UX
 提示；高价值资源由服务器校验时间窗、速率和最大累计时长。结算命令必须幂等，重复领取返回同一结果。
 
-------------------------------------------------------------------------
+---
 
 # 49. Replay、Deterministic Test 和状态哈希
 
 ## 49.1 回放记录格式
 
-``` ts
+```ts
 interface ReplayHeader {
   formatVersion: number;
   gameId: string;
@@ -4544,13 +4581,13 @@ Replay Migration 或旧版本模拟器实现，不能默认用最新规则播放
 - 同一对局在 Node 和浏览器运行时比较 D1/D2 范围。
 - 性能测试测量序列化和 hash 成本，避免每帧全量哈希。
 
-------------------------------------------------------------------------
+---
 
 # 50. Asset Pipeline：资源 Bundle、Lease 与治理
 
 ## 50.1 资源 Manifest
 
-``` ts
+```ts
 interface AssetManifest {
   id: string;
   version: string;
@@ -4583,7 +4620,7 @@ Bundle 之间允许依赖，但不能循环。Manifest 构建时验证引用完�
 
 ## 50.3 Lease 资源所有权
 
-``` ts
+```ts
 interface AssetLease<T> {
   readonly value: T;
   release(): void;
@@ -4616,7 +4653,7 @@ interface AssetLoader {
 - 用户存档：不进入 CDN 缓存。
 - 用户上传资源：校验 MIME、大小、权限和病毒/恶意内容策略。
 
-------------------------------------------------------------------------
+---
 
 # 51. Content Pipeline：Schema、版本和数据驱动
 
@@ -4625,7 +4662,7 @@ interface AssetLoader {
 内容定义描述“是什么”，规则代码描述“如何执行”。
 
 | 内容数据                  | 规则代码                            |
-|---------------------------|-------------------------------------|
+| ------------------------- | ----------------------------------- |
 | EnemyDef、TowerDef        | EnemySpawnSystem、TowerAttackSystem |
 | LevelDef、WaveDef         | WaveScheduler                       |
 | AbilityDef、EffectDef     | AbilityResolver                     |
@@ -4653,7 +4690,7 @@ interface AssetLoader {
 
 ## 51.4 内容发布流程
 
-``` mermaid
+```mermaid
 flowchart TD
   A[Author Content] --> B[Schema Validate]
   B --> C[Reference Validate]
@@ -4668,14 +4705,14 @@ flowchart TD
 发布失败不能改变已发布版本指针；回滚指向上一份已验证
 Manifest。内容热更新不等于运行中的世界无缝变更。
 
-------------------------------------------------------------------------
+---
 
 # 52. Multiplayer：协议、权威、预测与恢复
 
 ## 52.1 权威模式
 
 | 模式                 | 客户端提交 | 权威方                     | 适用               |
-|----------------------|------------|----------------------------|--------------------|
+| -------------------- | ---------- | -------------------------- | ------------------ |
 | Local                | 本地命令   | 本地模拟                   | 益智、离线经营     |
 | Server Authoritative | 输入/意图  | 服务端                     | 实时竞技、射击、IO |
 | Server Turn-based    | 回合动作   | 服务端规则核心             | 卡牌、战棋、棋类   |
@@ -4686,7 +4723,7 @@ Manifest。内容热更新不等于运行中的世界无缝变更。
 
 ## 52.2 Command Envelope
 
-``` ts
+```ts
 interface NetworkCommandEnvelope<T> {
   protocolVersion: number;
   gameId: string;
@@ -4730,7 +4767,7 @@ interface NetworkCommandEnvelope<T> {
 
 ## 52.6 重连流程
 
-``` mermaid
+```mermaid
 sequenceDiagram
   participant C as Client
   participant G as Gateway/Room
@@ -4757,7 +4794,7 @@ sequenceDiagram
 - 不将反作弊设计成未经用户知情的侵入式设备扫描。
 - 检测策略需要误报复核和申诉机制。
 
-------------------------------------------------------------------------
+---
 
 # 53. Runtime Adapter：引擎隔离的真实边界
 
@@ -4766,7 +4803,7 @@ sequenceDiagram
 不要抽象 `Sprite`、`Mesh`、`Camera`、`Scene` 的全部功能。2D 与 3D
 的坐标、材质、动画和生命周期差异太大。框架只抽象游戏真正需要的最小能力：
 
-``` ts
+```ts
 interface ViewportPort {
   readonly width: number;
   readonly height: number;
@@ -4829,14 +4866,14 @@ UI Port，但不强行复用 Phaser Scene 接口。若某款游戏只需要 Pixi
 - WebGL Context Lost 恢复或明确降级。
 - Adapter 不向领域层暴露引擎对象。
 
-------------------------------------------------------------------------
+---
 
 # 54. UI、Screen、Popup、HUD 与无障碍
 
 ## 54.1 UI 分层
 
 | 层               | 实现建议            | 生命周期       |
-|------------------|---------------------|----------------|
+| ---------------- | ------------------- | -------------- |
 | App Shell        | React/DOM           | Application    |
 | Screen Navigator | Screen Stack        | Game Session   |
 | Popup Layer      | Modal/Toast/Confirm | Screen/Session |
@@ -4857,10 +4894,17 @@ UI 从 ViewModel/Selector 读取只读数据。命令通过 Application Use Case
 
 ## 54.4 Input Action
 
-``` ts
+```ts
 type InputAction =
-  | 'move.left' | 'move.right' | 'move.up' | 'move.down'
-  | 'confirm' | 'cancel' | 'pause' | 'primary' | 'secondary';
+  | 'move.left'
+  | 'move.right'
+  | 'move.up'
+  | 'move.down'
+  | 'confirm'
+  | 'cancel'
+  | 'pause'
+  | 'primary'
+  | 'secondary';
 
 interface InputMapping {
   action: InputAction;
@@ -4882,7 +4926,7 @@ zone、按键重复、指针捕获、触控取消和输入焦点策略。
 - 移动端点击目标满足可用尺寸。
 - 游戏规则不能只依赖精细拖拽；提供替代操作方式。
 
-------------------------------------------------------------------------
+---
 
 # 55. Platform Services：平台服务与商业化集成
 
@@ -4893,7 +4937,7 @@ Web Game Starter
 
 推荐：
 
-``` text
+```text
 Game Client
   ├── Game Runtime / Simulation
   ├── Game Platform SDK
@@ -4918,7 +4962,7 @@ PostgreSQL + Redis + Object Storage
 ## 55.2 平台服务模块
 
 | 模块          | 负责                     | 不负责                     |
-|---------------|--------------------------|----------------------------|
+| ------------- | ------------------------ | -------------------------- |
 | Identity      | 登录、身份、会话         | 游戏角色属性               |
 | Game Registry | gameId、版本、区域、开关 | 游戏玩法                   |
 | Entitlement   | 已购买权益、订阅资格     | 客户端 UI 显示             |
@@ -4961,13 +5005,13 @@ Analytics Ingestion、Leaderboard Worker 等拆分。
 - 公开 API 带版本策略，生成 TypeScript Client。
 - 服务端时间作为活动和离线结算依据。
 
-------------------------------------------------------------------------
+---
 
 # 56. CLI、模板和项目生成
 
 ## 56.1 CLI 命令面
 
-``` bash
+```bash
 pnpm wgs create my-game
 pnpm wgs create my-puzzle --template puzzle-2d
 pnpm wgs profile list
@@ -5033,14 +5077,14 @@ CLI 生成完成后自动执行：
 6.  生产构建。
 7.  输出 `doctor` 报告和下一步指令。
 
-------------------------------------------------------------------------
+---
 
 # 57. 配置、环境、密钥和功能开关
 
 ## 57.1 配置分层
 
 | 配置           | 来源           | 是否可变     |
-|----------------|----------------|--------------|
+| -------------- | -------------- | ------------ |
 | Build Config   | 构建环境       | 构建时       |
 | Game Config    | 版本化配置包   | 内容版本固定 |
 | Runtime Config | 启动参数       | 会话内受控   |
@@ -5074,14 +5118,14 @@ Context，避免同一局中途规则变化。
 - 日志脱敏 Token、邮箱、支付标识和个人数据。
 - 开发、Staging、Production 凭证分离。
 
-------------------------------------------------------------------------
+---
 
 # 58. 测试体系：从单元测试到长时间运行验证
 
 ## 58.1 测试分层
 
 | 层级              | 目标                         | 工具建议                       |
-|-------------------|------------------------------|--------------------------------|
+| ----------------- | ---------------------------- | ------------------------------ |
 | Unit              | 纯规则、算法、迁移           | Vitest                         |
 | Property-based    | 不变量、随机输入             | fast-check                     |
 | Determinism       | seed/command/hash            | Vitest + Testkit               |
@@ -5095,7 +5139,7 @@ Context，避免同一局中途规则变化。
 
 ## 58.2 必须有的 Testkit
 
-``` ts
+```ts
 interface GameTestkit {
   clock: FakeClock;
   rng: SeededRandom;
@@ -5138,13 +5182,13 @@ interface GameTestkit {
 
 验收重点不是“没有错误”，而是系统进入明确状态、保留可恢复数据、释放资源并提供诊断。
 
-------------------------------------------------------------------------
+---
 
 # 59. CI/CD、版本发布与供应链安全
 
 ## 59.1 Pull Request Pipeline
 
-``` mermaid
+```mermaid
 flowchart TD
   A[Pull Request] --> B[Format + Lint]
   B --> C[Typecheck]
@@ -5194,7 +5238,7 @@ flowchart TD
 - 不把开源游戏的 IP、角色和美术视为可自由商用素材。
 - 生产构建记录 commit、依赖清单、内容版本和资源 hash。
 
-------------------------------------------------------------------------
+---
 
 # 60. 性能预算、健康度与容量验证
 
@@ -5206,7 +5250,7 @@ flowchart TD
 建议初始目标：
 
 | 指标             |          2D 休闲 |    2D 大量实体 |             3D 轻量 |
-|------------------|-----------------:|---------------:|--------------------:|
+| ---------------- | ---------------: | -------------: | ------------------: |
 | 目标渲染帧率     |           60 FPS |         60 FPS |           30/60 FPS |
 | P95 主线程帧耗时 |        ≤ 16.7 ms |      ≤ 16.7 ms |          按目标帧率 |
 | 非游戏 UI 长任务 |    尽量 \< 50 ms |  尽量 \< 50 ms |       尽量 \< 50 ms |
@@ -5240,14 +5284,14 @@ flowchart TD
 
 达到阈值时按顺序考虑：减少消息频率、减少复制字段、优化查询、限制房间规模、垂直扩容、房间分区，再考虑独立服务拆分。
 
-------------------------------------------------------------------------
+---
 
 # 61. 插件扩展点、公共 API 与版本兼容
 
 ## 61.1 插件类型
 
 | 类型             | 例子                     | 安全等级                   |
-|------------------|--------------------------|----------------------------|
+| ---------------- | ------------------------ | -------------------------- |
 | Built-in Module  | Combat、Board、Save      | 框架可信代码               |
 | Runtime Adapter  | Phaser、Three、IndexedDB | 框架/项目可信代码          |
 | Game Extension   | 自定义 Boss、技能效果    | 游戏自身代码               |
@@ -5290,7 +5334,7 @@ flowchart TD
 
 - 模板升级通过 codemod/迁移脚本，不能直接覆盖用户的 gameplay 文件。
 
-------------------------------------------------------------------------
+---
 
 # 62. 三类垂直切片验证
 
@@ -5302,7 +5346,7 @@ flowchart TD
 
 模块装配：
 
-``` text
+```text
 Kernel
 Simulation(CommandStep)
 Content
@@ -5332,7 +5376,7 @@ PuzzleGame
 
 模块装配：
 
-``` text
+```text
 Kernel
 Simulation(FixedStep)
 World(ECS-lite + SpatialIndex)
@@ -5361,7 +5405,7 @@ TowerDefenseGame
 
 模块装配：
 
-``` text
+```text
 Kernel
 Simulation(ServerTick)
 Protocol
@@ -5392,7 +5436,7 @@ ArenaServer
 Arena 再加一张大地图”。在没有真实产品需求和容量指标之前，不将 MMO
 服务端列入 P0。
 
-------------------------------------------------------------------------
+---
 
 # 63. V1.1 → V1.2 迁移策略
 
@@ -5440,7 +5484,7 @@ V1.2 新增必须落地的契约：
 6.  为 CI 加依赖边界和 fixture tests。
 7.  逐模块迁移，不同时替换 Runtime、ECS 和网络层。
 
-------------------------------------------------------------------------
+---
 
 # 64. 工程任务清单与验收
 
@@ -5585,16 +5629,14 @@ V1.2 新增必须落地的契约：
 - 至少被一个真实游戏使用；稳定公共能力应经第二款不同类型游戏验证。
 - 性能指标有实测或明确标注尚未测量。
 
-------------------------------------------------------------------------
+---
 
 # 附录 V1.2-A：核心接口契约
 
 ## A.1 Result
 
-``` ts
-export type Result<T, E> =
-  | { ok: true; value: T }
-  | { ok: false; error: E };
+```ts
+export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
 
 export interface AppError {
   code: string;
@@ -5607,7 +5649,7 @@ export interface AppError {
 
 ## A.2 Clock
 
-``` ts
+```ts
 export interface Clock {
   monotonicNow(): number;
   utcNow(): string;
@@ -5621,7 +5663,7 @@ export interface SimulationClock {
 
 ## A.3 RandomSource
 
-``` ts
+```ts
 export interface RandomSource {
   nextUint32(): number;
   nextFloat(): number;
@@ -5634,11 +5676,14 @@ export interface RandomSource {
 
 ## A.4 SaveStore
 
-``` ts
+```ts
 export interface SaveStore {
   read<T>(key: SaveKey): Promise<Result<SaveEnvelope<T> | null, AppError>>;
-  write<T>(key: SaveKey, value: SaveEnvelope<T>, expectedRevision?: number):
-    Promise<Result<{ revision: number }, AppError>>;
+  write<T>(
+    key: SaveKey,
+    value: SaveEnvelope<T>,
+    expectedRevision?: number,
+  ): Promise<Result<{ revision: number }, AppError>>;
   list(gameId: string): Promise<Result<readonly SaveMetadata[], AppError>>;
   remove(key: SaveKey): Promise<Result<void, AppError>>;
 }
@@ -5648,7 +5693,7 @@ export interface SaveStore {
 
 ## A.5 ContentRegistry
 
-``` ts
+```ts
 export interface ContentRegistry {
   get<T>(type: string, id: string): Readonly<T> | undefined;
   has(type: string, id: string): boolean;
@@ -5662,7 +5707,7 @@ export interface ContentRegistry {
 
 ## A.6 NetworkTransport
 
-``` ts
+```ts
 export interface NetworkTransport {
   connect(options: ConnectOptions): Promise<void>;
   send(message: Uint8Array): Result<void, AppError>;
@@ -5676,7 +5721,7 @@ Transport 不解释游戏规则；协议层负责编解码和版本检查。
 
 ## A.7 Observability
 
-``` ts
+```ts
 export interface Logger {
   debug(event: string, fields?: LogFields): void;
   info(event: string, fields?: LogFields): void;
@@ -5693,11 +5738,11 @@ export interface Metrics {
 
 禁止在 Metrics 标签中使用高基数玩家 ID、完整 URL、任意文本或敏感数据。
 
-------------------------------------------------------------------------
+---
 
 # 附录 V1.2-B：模块 Manifest 示例
 
-``` ts
+```ts
 export const puzzleModuleManifest = {
   id: 'com.example.wgs.puzzle',
   version: '1.0.0',
@@ -5706,40 +5751,38 @@ export const puzzleModuleManifest = {
   requires: [
     { id: 'com.example.wgs.kernel', versionRange: '^1.0.0' },
     { id: 'com.example.wgs.simulation', versionRange: '^1.0.0' },
-    { id: 'com.example.wgs.content', versionRange: '^1.0.0' }
+    { id: 'com.example.wgs.content', versionRange: '^1.0.0' },
   ],
-  optional: [
-    { id: 'com.example.wgs.replay', versionRange: '^1.0.0' }
-  ],
+  optional: [{ id: 'com.example.wgs.replay', versionRange: '^1.0.0' }],
   provides: ['gameplay.board', 'gameplay.score'],
   conflicts: [],
   profileTags: ['local-2d', 'local-turn'],
-  startupOrder: 100
+  startupOrder: 100,
 } as const;
 ```
 
 该 Manifest 是设计示例。正式实现必须使用 schema 校验、SemVer
 库和构建期静态注册，不能仅靠 TypeScript `as const` 保证运行时安全。
 
-------------------------------------------------------------------------
+---
 
 # 附录 V1.2-C：Game Profile 示例
 
-``` ts
+```ts
 export const localPuzzleProfile = {
   id: 'local-2d-puzzle',
   runtime: {
     environment: 'browser',
     renderer: 'phaser',
     simulation: 'command-step',
-    authority: 'local'
+    authority: 'local',
   },
   capabilities: [
     'input.pointer',
     'input.keyboard',
     'storage.indexeddb',
     'assets.bundle',
-    'audio.web'
+    'audio.web',
   ],
   modules: [
     'kernel',
@@ -5752,20 +5795,20 @@ export const localPuzzleProfile = {
     'audio',
     'game-ui',
     'gameplay.board',
-    'gameplay.score'
+    'gameplay.score',
   ],
   quality: {
     deterministicLevel: 'D1',
     replay: false,
-    multiplayer: false
-  }
+    multiplayer: false,
+  },
 } as const;
 ```
 
 Profile 负责选择能力，不负责定义游戏规则。游戏 Composition Root 将
 Profile、模块实例和业务模块组合成实际运行时。
 
-------------------------------------------------------------------------
+---
 
 # 附录 V1.2-D：架构评审清单
 
@@ -5815,12 +5858,12 @@ Profile、模块实例和业务模块组合成实际运行时。
 - [ ] 性能数据来自目标设备/真实负载，而不是猜测。
 - [ ] 第三方源码、素材、字体、音乐许可证分别登记。
 
-------------------------------------------------------------------------
+---
 
 # 附录 V1.2-E：关键取舍与不做清单
 
 | 不做                    | 原因                       | 重新评估触发条件              |
-|-------------------------|----------------------------|-------------------------------|
+| ----------------------- | -------------------------- | ----------------------------- |
 | 一开始拆微服务          | 运维复杂度大于收益         | 独立扩缩容/发布成为真实瓶颈   |
 | 所有实体强制 ECS        | 简单玩法成本过高           | 实体规模和性能分析证明需要    |
 | 自研渲染引擎            | 不属于独立开发者的优势投入 | 有非常明确的渲染差异化需求    |
@@ -5832,7 +5875,7 @@ Profile、模块实例和业务模块组合成实际运行时。
 | 任何情况下都使用 Worker | 消息序列化和调试有成本     | 主线程预算被实际突破          |
 | 自动热更新权威规则      | 对局一致性和作弊风险       | 有版本固定和迁移方案          |
 
-------------------------------------------------------------------------
+---
 
 # V1.2 基线架构结论（V1.2.1 补充修订见第 65 章）
 
@@ -5865,7 +5908,7 @@ Runtime、资源、输入、音频、存档和 Testkit，再用完整 Puzzle
 **不要以“文档写完”作为框架完成标准。以两个不同类型的真实游戏能够共享同一套公共包、独立升级、通过
 CI 和资源/性能验收，作为基础框架成熟的标准。**
 
-------------------------------------------------------------------------
+---
 
 # 65. V1.2.1 修订：可选 Adapter、依赖隔离与按需加载规范
 
@@ -5878,7 +5921,7 @@ CI 和资源/性能验收，作为基础框架成熟的标准。**
 Runtime。其他引擎、物理和联网 SDK 均为独立可选 Adapter。**
 
 | 组件            | 包职责                     | 是否进入基础 2D 模板 | 启用条件                                |
-|-----------------|----------------------------|---------------------:|-----------------------------------------|
+| --------------- | -------------------------- | -------------------: | --------------------------------------- |
 | Phaser          | 默认 2D Runtime Adapter    |                   是 | 新建普通 2D 游戏                        |
 | PixiJS          | 替代性 2D Renderer Adapter |                   否 | 项目选择 `2d-pixi` Profile              |
 | Three.js        | 3D Runtime Adapter         |                   否 | 项目选择 `3d-three` Profile             |
@@ -5893,7 +5936,7 @@ package.json、基础模板或默认生产 Bundle。
 
 推荐将契约、实现和游戏组合入口分离：
 
-``` text
+```text
 packages/
 ├── kernel/                    # 零游戏引擎依赖
 ├── contracts/                 # Runtime/Renderer/Physics/Room 等端口
@@ -5918,7 +5961,7 @@ servers/
 
 依赖方向必须保持：
 
-``` text
+```text
 Game Composition Root
    ├── Kernel / Capabilities
    └── Selected Adapters
@@ -5946,7 +5989,7 @@ Kernel / Domain / Simulation
 CLI 根据游戏 Profile 生成依赖：
 
 | Profile               | 默认 Adapter | 可选依赖                        |
-|-----------------------|--------------|---------------------------------|
+| --------------------- | ------------ | ------------------------------- |
 | `2d-phaser-local`     | Phaser       | 无                              |
 | `2d-pixi-local`       | PixiJS       | 无                              |
 | `2d-phaser-online`    | Phaser       | Colyseus Client                 |
@@ -5957,7 +6000,7 @@ CLI 根据游戏 Profile 生成依赖：
 
 示例命令（名称为建议的 CLI 语法）：
 
-``` bash
+```bash
 # 默认轻量 2D 工程
 wgs create puzzle --profile 2d-phaser-local
 
@@ -5987,7 +6030,7 @@ wgs create arena --profile 2d-phaser-online
 workspace 的 Adapter 包及其开发依赖。因此，面向具体游戏的本地开发、CI
 和部署应优先使用过滤安装，例如：
 
-``` bash
+```bash
 # 只安装 puzzle App 及其 workspace 依赖，不安装未被它依赖的可选 Adapter
 pnpm install --filter @games/puzzle...
 
@@ -6013,7 +6056,7 @@ Rapier、PixiJS 或 Colyseus。根 `package.json` 也不得把这些 SDK 列为�
 推荐由 CLI 根据 Profile 生成 Composition Root。使用明确的字面量
 `import()`，让 Vite 能识别并拆分独立 Chunk：
 
-``` ts
+```ts
 // generated/composition-root.ts
 // 此文件由 CLI 根据当前游戏 Profile 生成，不是一个全量通用入口。
 
@@ -6054,7 +6097,7 @@ WASM 初始化、物理 World 创建、网络 Room
 
 每个可选 Adapter 至少声明：
 
-``` ts
+```ts
 interface AdapterManifest {
   id: string;
   version: string;
@@ -6102,7 +6145,7 @@ interface AdapterManifest {
 必须增加以下自动化检查：
 
 | 检查项               | 默认 2D Phaser App |   3D Physics App |               Online App |
-|----------------------|-------------------:|-----------------:|-------------------------:|
+| -------------------- | -----------------: | ---------------: | -----------------------: |
 | 不含 PixiJS          |               必须 |             必须 |                     必须 |
 | 不含 Three.js        |               必须 |           不适用 |               按 Profile |
 | 不含 Rapier          |               必须 |           不适用 |               按 Profile |

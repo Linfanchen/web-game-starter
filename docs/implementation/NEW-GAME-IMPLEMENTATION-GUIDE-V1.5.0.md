@@ -2,6 +2,8 @@
 
 This guide explains how to consume `web-game-starter` without turning every game into the same architecture. Shared infrastructure is reused; gameplay models and rules remain owned by each game.
 
+Start with `pnpm wgs templates`, then choose `pnpm wgs create my-game --template rules` for the DOM puzzle pattern or `--template fixed-step` for the Phaser ECS tower-defense pattern. The small `phaser` reference remains the default. See [Game Template Entry Points](GAME-TEMPLATES.md) for installation, generated identities, customization and validation.
+
 ## 1. Recommended game repository layout
 
 ```text
@@ -47,15 +49,15 @@ Do not create empty folders for every possible layer. Start with the smallest se
 
 ## 2. Capability selection matrix
 
-| Game need | Select package | Keep out when |
-|---|---|---|
-| Simple board rules | game-owned Domain model | never add ECS just for fashion |
-| Many independent entities | `@wgs/ecs` | entity count and system complexity are small |
-| Frequent bullet/effect creation | `@wgs/object-pool` | no allocation/GC evidence |
-| Nearby unit/target queries | `@wgs/spatial` | a few objects can be checked linearly |
-| Session replay / bug reproduction | `@wgs/replay` | no semantic command boundary exists yet |
-| 2D physics | Rapier adapter or engine physics | simple deterministic board movement |
-| Multiplayer | Colyseus client adapter + separately designed server | local single-player |
+| Game need                         | Select package                                       | Keep out when                                |
+| --------------------------------- | ---------------------------------------------------- | -------------------------------------------- |
+| Simple board rules                | game-owned Domain model                              | never add ECS just for fashion               |
+| Many independent entities         | `@wgs/ecs`                                           | entity count and system complexity are small |
+| Frequent bullet/effect creation   | `@wgs/object-pool`                                   | no allocation/GC evidence                    |
+| Nearby unit/target queries        | `@wgs/spatial`                                       | a few objects can be checked linearly        |
+| Session replay / bug reproduction | `@wgs/replay`                                        | no semantic command boundary exists yet      |
+| 2D physics                        | Rapier adapter or engine physics                     | simple deterministic board movement          |
+| Multiplayer                       | Colyseus client adapter + separately designed server | local single-player                          |
 
 ## 3. Composition Root responsibilities
 
@@ -114,32 +116,57 @@ Tower defense is a better candidate for optional ECS, object pool and spatial in
 ### 5.1 Suggested components
 
 ```ts
-interface Transform2D { x: number; y: number; rotation: number }
-interface Health { current: number; maximum: number }
-interface Movement { speed: number; pathIndex: number }
-interface Targeting { range: number; targetEntityIndex?: number }
-interface Attack { damage: number; cooldownSeconds: number; elapsedSeconds: number }
-interface Projectile { damage: number; targetEntityIndex: number; speed: number }
-interface EnemyTag { waveId: number }
-interface TowerTag { towerKind: string }
+interface Transform2D {
+  x: number;
+  y: number;
+  rotation: number;
+}
+interface Health {
+  current: number;
+  maximum: number;
+}
+interface Movement {
+  speed: number;
+  pathIndex: number;
+}
+interface Targeting {
+  range: number;
+  targetEntityIndex?: number;
+}
+interface Attack {
+  damage: number;
+  cooldownSeconds: number;
+  elapsedSeconds: number;
+}
+interface Projectile {
+  damage: number;
+  targetEntityIndex: number;
+  speed: number;
+}
+interface EnemyTag {
+  waveId: number;
+}
+interface TowerTag {
+  towerKind: string;
+}
 ```
 
 Create typed component tokens with `defineComponent<T>()`. Keep component data plain and serializable; keep Phaser GameObjects in a separate renderer map keyed by a stable entity identity.
 
 ### 5.2 Suggested system phases
 
-| Phase | System | Responsibility |
-|---|---|---|
-| pre-update | InputCommandSystem | consume tower placement/upgrade commands |
-| update | WaveSpawnSystem | create enemies at scheduled ticks |
-| update | SpatialSyncSystem | update spatial hash from transforms |
-| update | TargetAcquireSystem | query candidate enemies and select stable target |
-| update | EnemyMovementSystem | advance along path |
-| update | TowerAttackSystem | update cooldown and emit fire command |
-| update | ProjectileSystem | advance projectile and test candidate collision |
-| post-update | DamageResolveSystem | apply damage in stable order |
-| post-update | DeathCleanupSystem | mark dead entities for destruction |
-| post-update | PresentationSyncSystem | update view models / renderer bindings |
+| Phase       | System                 | Responsibility                                   |
+| ----------- | ---------------------- | ------------------------------------------------ |
+| pre-update  | InputCommandSystem     | consume tower placement/upgrade commands         |
+| update      | WaveSpawnSystem        | create enemies at scheduled ticks                |
+| update      | SpatialSyncSystem      | update spatial hash from transforms              |
+| update      | TargetAcquireSystem    | query candidate enemies and select stable target |
+| update      | EnemyMovementSystem    | advance along path                               |
+| update      | TowerAttackSystem      | update cooldown and emit fire command            |
+| update      | ProjectileSystem       | advance projectile and test candidate collision  |
+| post-update | DamageResolveSystem    | apply damage in stable order                     |
+| post-update | DeathCleanupSystem     | mark dead entities for destruction               |
+| post-update | PresentationSyncSystem | update view models / renderer bindings           |
 
 This is a reference ordering, not a built-in framework system set. Define the systems in the game repository.
 
@@ -175,7 +202,7 @@ A game-specific driver should own:
 
 Replay commands should be semantic (`tower.place`, `tower.upgrade`, `piece.place`), not raw key codes or pointer coordinates unless the game rules explicitly require those coordinates.
 
-Before production replay, implement the `TickInputQueue` in the IDE backlog. It must convert input transitions into tick-addressed commands. Do not record directly from browser event callbacks and assume render-frame timing is deterministic.
+Use the implemented `TickInputQueue` from `@wgs/input` to assign captured transitions to simulation ticks, then record plain `toTickInputRecord()` payloads. See [the tick input guide](TICK-INPUT-BOUNDARY.md) for zero/multiple-step handling, snapshots, limits and live-assignment semantics. Do not record directly from browser event callbacks and assume render-frame timing is deterministic.
 
 ## 7. Testing checklist per game
 

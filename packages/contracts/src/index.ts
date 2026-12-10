@@ -60,7 +60,7 @@ export interface GameModule<TEvents extends EventPayloadMap = Record<string, unk
   stop?(context: ModuleContext<TEvents>): MaybePromise<void>;
 }
 
-export type RuntimeState = 'running' | 'paused' | 'destroyed';
+export type RuntimeState = 'starting' | 'running' | 'paused' | 'destroyed';
 
 /** Engine-neutral lifecycle contract. Engine-specific objects must stay behind adapters. */
 export interface RuntimeAdapter {
@@ -68,7 +68,7 @@ export interface RuntimeAdapter {
   readonly state: RuntimeState;
   /** Present for browser runtimes that own a canvas surface. */
   readonly canvas?: HTMLCanvasElement;
-  /** Resolves when an asynchronously booted runtime has created its surface and can accept resize/events. */
+  /** Resolves when the surface is usable. Rejects on startup failure or cancellation. */
   readonly ready?: Promise<void>;
   pause(): void;
   resume(): void;
@@ -94,9 +94,30 @@ export type SaveMigratorPort<TData> = (
   previousVersion: number,
 ) => TData | null;
 
+/** A newer stored schema must be preserved by an older client. */
+export class SaveSchemaVersionError extends Error {
+  readonly code = 'SAVE_SCHEMA_NEWER';
+  constructor(
+    readonly key: string,
+    readonly storedVersion: number,
+    readonly requestedVersion: number,
+  ) {
+    super(
+      `Save "${key}" uses schema ${storedVersion}, newer than supported schema ${requestedVersion}.`,
+    );
+    this.name = 'SaveSchemaVersionError';
+  }
+}
+
 export interface SaveStorePort {
+  /** Must preserve observed newer-schema saves; local adapters throw SaveSchemaVersionError. */
   save<TData>(key: string, data: TData, schemaVersion?: number): void;
-  load<TData>(key: string, expectedVersion: number, migrate?: SaveMigratorPort<TData>): TData | null;
+  /** Local adapters distinguish newer schemas with SaveSchemaVersionError instead of null. */
+  load<TData>(
+    key: string,
+    expectedVersion: number,
+    migrate?: SaveMigratorPort<TData>,
+  ): TData | null;
   remove(key: string): void;
 }
 
@@ -118,6 +139,36 @@ export interface InputSnapshot {
   isDown(action: string): boolean;
   wasPressed(action: string): boolean;
   wasReleased(action: string): boolean;
+}
+
+/** An effective action change after merging all physical/logical sources. */
+export interface InputTransition {
+  readonly sequence: number;
+  readonly action: string;
+  readonly isDown: boolean;
+}
+
+export interface InputFrameSnapshot extends InputSnapshot {
+  readonly down: readonly string[];
+  readonly transitions: readonly InputTransition[];
+}
+
+/** Plain JSON data; the consuming game's replay envelope owns compatibility/versioning. */
+export interface TickInputRecord {
+  readonly tick: number;
+  readonly down: readonly string[];
+  readonly transitions: readonly InputTransition[];
+}
+
+export interface TickInputSnapshot extends InputFrameSnapshot {
+  readonly tick: number;
+}
+
+/** End-of-tick held state and sequence watermark; future queued events are not included. */
+export interface TickInputState {
+  readonly tick: number;
+  readonly down: readonly string[];
+  readonly lastSequence: number;
 }
 
 export interface InputPort {

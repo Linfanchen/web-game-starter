@@ -16,13 +16,21 @@ describe('ModuleHost', () => {
         {
           id: 'game',
           dependencies: ['render'],
-          start: () => { calls.push('start:game'); },
-          stop: () => { calls.push('stop:game'); },
+          start: () => {
+            calls.push('start:game');
+          },
+          stop: () => {
+            calls.push('stop:game');
+          },
         },
         {
           id: 'render',
-          start: () => { calls.push('start:render'); },
-          stop: () => { calls.push('stop:render'); },
+          start: () => {
+            calls.push('start:render');
+          },
+          stop: () => {
+            calls.push('stop:render');
+          },
         },
       ],
       { services: new ServiceContainer(), events: new EventBus(), logger },
@@ -32,12 +40,7 @@ describe('ModuleHost', () => {
     await host.start();
     await host.stop();
 
-    expect(calls).toEqual([
-      'start:render',
-      'start:game',
-      'stop:game',
-      'stop:render',
-    ]);
+    expect(calls).toEqual(['start:render', 'start:game', 'stop:game', 'stop:render']);
     expect(host.state).toBe('stopped');
   });
 
@@ -47,8 +50,12 @@ describe('ModuleHost', () => {
       [
         {
           id: 'first',
-          start: () => { calls.push('start:first'); },
-          stop: () => { calls.push('stop:first'); },
+          start: () => {
+            calls.push('start:first');
+          },
+          stop: () => {
+            calls.push('stop:first');
+          },
         },
         {
           id: 'broken',
@@ -57,41 +64,49 @@ describe('ModuleHost', () => {
             calls.push('start:broken');
             throw new Error('boot failed');
           },
-          stop: () => { calls.push('stop:broken'); },
+          stop: () => {
+            calls.push('stop:broken');
+          },
         },
       ],
       { services: new ServiceContainer(), logger },
     );
 
     await expect(host.start()).rejects.toThrow('boot failed');
-    expect(calls).toEqual([
-      'start:first',
-      'start:broken',
-      'stop:broken',
-      'stop:first',
-    ]);
+    expect(calls).toEqual(['start:first', 'start:broken', 'stop:broken', 'stop:first']);
     expect(host.state).toBe('failed');
   });
 
-
-
-  it('serializes stop requests made while startup is still pending', async () => {
+  it('rejects pending startup and cleans up once when shutdown is requested', async () => {
     const calls: string[] = [];
     let releaseStart!: () => void;
-    const gate = new Promise<void>((resolve) => { releaseStart = resolve; });
+    const gate = new Promise<void>((resolve) => {
+      releaseStart = resolve;
+    });
     const host = new ModuleHost(
-      [{
-        id: 'async-module',
-        start: async () => { calls.push('start:begin'); await gate; calls.push('start:end'); },
-        stop: () => { calls.push('stop'); },
-      }],
+      [
+        {
+          id: 'async-module',
+          start: async () => {
+            calls.push('start:begin');
+            await gate;
+            calls.push('start:end');
+          },
+          stop: () => {
+            calls.push('stop');
+          },
+        },
+      ],
       { services: new ServiceContainer(), logger },
     );
 
     const starting = host.start();
+    const rejectedStart = expect(starting).rejects.toThrow('ModuleHost shutdown requested.');
     const stopping = host.stop();
+    expect(host.stop()).toBe(stopping);
     releaseStart();
-    await Promise.all([starting, stopping]);
+    await Promise.all([rejectedStart, stopping]);
+    await host.stop();
 
     expect(calls).toEqual(['start:begin', 'start:end', 'stop']);
     expect(host.state).toBe('stopped');
@@ -100,9 +115,19 @@ describe('ModuleHost', () => {
   it('shares one in-flight startup operation across concurrent callers', async () => {
     let starts = 0;
     let releaseStart!: () => void;
-    const gate = new Promise<void>((resolve) => { releaseStart = resolve; });
+    const gate = new Promise<void>((resolve) => {
+      releaseStart = resolve;
+    });
     const host = new ModuleHost(
-      [{ id: 'module', start: async () => { starts += 1; await gate; } }],
+      [
+        {
+          id: 'module',
+          start: async () => {
+            starts += 1;
+            await gate;
+          },
+        },
+      ],
       { services: new ServiceContainer(), logger },
     );
 
@@ -114,17 +139,24 @@ describe('ModuleHost', () => {
     expect(host.state).toBe('running');
   });
 
-
-
   it('passes a typed event bus through ModuleContext', async () => {
     interface GameEvents {
       scoreChanged: { score: number };
     }
     const events = new EventBus<GameEvents>();
     let observedScore = 0;
-    events.on('scoreChanged', (payload) => { observedScore = payload.score; });
+    events.on('scoreChanged', (payload) => {
+      observedScore = payload.score;
+    });
     const host = new ModuleHost<GameEvents>(
-      [{ id: 'publisher', start: (context) => { context.events.emit('scoreChanged', { score: 7 }); } }],
+      [
+        {
+          id: 'publisher',
+          start: (context) => {
+            context.events.emit('scoreChanged', { score: 7 });
+          },
+        },
+      ],
       { services: new ServiceContainer(), events, logger },
     );
     await host.start();
@@ -135,10 +167,10 @@ describe('ModuleHost', () => {
   it('rejects missing dependencies and cycles at construction', () => {
     expect(
       () =>
-        new ModuleHost(
-          [{ id: 'a', dependencies: ['missing'], start: () => undefined }],
-          { services: new ServiceContainer(), logger },
-        ),
+        new ModuleHost([{ id: 'a', dependencies: ['missing'], start: () => undefined }], {
+          services: new ServiceContainer(),
+          logger,
+        }),
     ).toThrow('requires missing module');
 
     expect(
@@ -157,16 +189,25 @@ describe('ModuleHost', () => {
 it('exposes an AbortSignal and aborts modules when shutdown begins', async () => {
   const calls: string[] = [];
   const host = new ModuleHost(
-    [{
-      id: 'cooperative-module',
-      start: ({ signal }) => new Promise<void>((_resolve, reject) => {
-        signal.addEventListener('abort', () => {
-          calls.push('aborted');
-          reject(signal.reason);
-        }, { once: true });
-      }),
-      stop: () => { calls.push('stop'); },
-    }],
+    [
+      {
+        id: 'cooperative-module',
+        start: ({ signal }) =>
+          new Promise<void>((_resolve, reject) => {
+            signal.addEventListener(
+              'abort',
+              () => {
+                calls.push('aborted');
+                reject(signal.reason);
+              },
+              { once: true },
+            );
+          }),
+        stop: () => {
+          calls.push('stop');
+        },
+      },
+    ],
     { services: new ServiceContainer(), logger },
   );
 
@@ -196,7 +237,13 @@ it('continues shutdown after a module stop timeout', async () => {
   const host = new ModuleHost(
     [
       { id: 'first', start: () => undefined, stop: () => new Promise<void>(() => undefined) },
-      { id: 'second', start: () => undefined, stop: () => { calls.push('second-stopped'); } },
+      {
+        id: 'second',
+        start: () => undefined,
+        stop: () => {
+          calls.push('second-stopped');
+        },
+      },
     ],
     { services: new ServiceContainer(), logger, stopTimeoutMs: 5 },
   );

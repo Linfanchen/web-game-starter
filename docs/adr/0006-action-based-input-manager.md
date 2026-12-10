@@ -11,6 +11,8 @@ Gameplay code should not depend directly on physical keyboard codes, touch gestu
 
 `InputManager` aggregates logical action states by source ID. Input adapters call `setActionState(sourceId, action, isDown)`. The App calls `advanceFrame()` once at the input-frame boundary and reads an immutable snapshot with `isDown`, `wasPressed` and `wasReleased`.
 
+ADR 0030 adds immediate effective-transition capture and ordered immutable frame data. Complete between-frame taps retain both edges; edge queries reflect any matching change in the frame rather than only the net final-state difference. TickInputQueue assigns those changes to explicit simulation ticks.
+
 ## Consequences
 
 - Keyboard, touch and gamepad can map to the same action names.

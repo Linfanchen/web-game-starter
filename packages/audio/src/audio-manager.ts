@@ -47,8 +47,11 @@ export class AudioManager implements AudioPort {
   setBusVolume(busId: string, volume: number): void {
     this.assertActive();
     if (!busId.trim()) throw new Error('busId cannot be empty.');
-    const backend = this.backend as AudioPort & { setBusVolume?: (id: string, value: number) => void };
-    if (!backend.setBusVolume) throw new Error('The configured audio backend does not support named buses.');
+    const backend = this.backend as AudioPort & {
+      setBusVolume?: (id: string, value: number) => void;
+    };
+    if (!backend.setBusVolume)
+      throw new Error('The configured audio backend does not support named buses.');
     backend.setBusVolume(busId, this.normalizeVolume(volume));
   }
 

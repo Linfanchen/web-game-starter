@@ -1,0 +1,28 @@
+{
+  "name": "@games/tower-defense",
+  "version": "1.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "benchmark": "tsx src/benchmark.ts"
+  },
+  "dependencies": {
+    "@wgs/contracts": "workspace:*",
+    "@wgs/kernel": "workspace:*",
+    "@wgs/simulation": "workspace:*",
+    "@wgs/persistence": "workspace:*",
+    "@wgs/replay": "workspace:*",
+    "@wgs/ecs": "workspace:*",
+    "@wgs/object-pool": "workspace:*",
+    "@wgs/spatial": "workspace:*",
+    "@wgs/runtime-core": "workspace:*",
+    "@wgs/runtime-phaser": "workspace:*"
+  },
+  "devDependencies": {
+    "@wgs/testkit": "workspace:*"
+  }
+}

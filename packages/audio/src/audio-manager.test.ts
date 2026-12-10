@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AudioManager } from './audio-manager.js';
+import type { AudioPort } from '@wgs/contracts';
 
 function createBackend() {
   return {
-    play: vi.fn((_soundId: string, _options?: { volume?: number; loop?: boolean }) => 'voice-1'),
+    play: vi.fn<AudioPort['play']>(() => 'voice-1'),
     stop: vi.fn(),
     stopAll: vi.fn(),
     setMasterVolume: vi.fn(),

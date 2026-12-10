@@ -34,16 +34,16 @@ V1.3 is a **reusable foundation baseline**, not yet a fully proven production en
 
 ## 2. Architecture Principles
 
-| Principle | Rule | Why |
-|---|---|---|
-| Dependency inversion | Domain and Kernel depend on abstractions, not engines | Engine replacement does not rewrite gameplay |
-| Composition root | Each game App assembles its modules and adapters | Avoid hidden global initialization |
-| Small stable Kernel | Kernel owns lifecycle and coordination only | Prevent a framework god-object |
-| Capability-based extension | Physics/network/audio/assets are opt-in | Avoid shipping unused SDKs |
-| Deterministic simulation | Gameplay time is advanced explicitly | Replay, testing and reproducibility |
-| Explicit lifecycle | Every long-lived resource has release/dispose semantics | Prevent leaks and stale state |
-| Honest implementation status | Roadmap, contract and code are separate statuses | Avoid architecture theatre |
-| Testable boundaries | Pure Domain and ports can be tested without a browser | Fast feedback and reliable regression tests |
+| Principle                    | Rule                                                    | Why                                          |
+| ---------------------------- | ------------------------------------------------------- | -------------------------------------------- |
+| Dependency inversion         | Domain and Kernel depend on abstractions, not engines   | Engine replacement does not rewrite gameplay |
+| Composition root             | Each game App assembles its modules and adapters        | Avoid hidden global initialization           |
+| Small stable Kernel          | Kernel owns lifecycle and coordination only             | Prevent a framework god-object               |
+| Capability-based extension   | Physics/network/audio/assets are opt-in                 | Avoid shipping unused SDKs                   |
+| Deterministic simulation     | Gameplay time is advanced explicitly                    | Replay, testing and reproducibility          |
+| Explicit lifecycle           | Every long-lived resource has release/dispose semantics | Prevent leaks and stale state                |
+| Honest implementation status | Roadmap, contract and code are separate statuses        | Avoid architecture theatre                   |
+| Testable boundaries          | Pure Domain and ports can be tested without a browser   | Fast feedback and reliable regression tests  |
 
 ---
 
@@ -72,16 +72,16 @@ flowchart TB
 
 ### 3.1 Layer responsibilities
 
-| Layer | Owns | Must not own |
-|---|---|---|
-| App / Composition Root | Dependency wiring, profile selection, startup order | Core gameplay algorithms |
-| Application | Use cases, player commands, orchestration, game flow | Phaser GameObjects or browser globals |
-| Domain | Rules, state transitions, scoring, combat, economy | Rendering, DOM, storage SDKs, network SDKs |
-| Kernel | Module lifecycle, event routing, service registration | Game rules or engine objects |
-| Simulation | Fixed time, deterministic scheduler, seeded randomness | Rendering and real-time browser timers |
-| Contracts | Stable interfaces and shared types | Implementations or third-party imports |
-| Adapters | Translate Port calls into SDK calls | Own game-specific business rules |
-| Infrastructure | Build, tests, CLI, CI, telemetry hooks | Hidden gameplay behavior |
+| Layer                  | Owns                                                   | Must not own                               |
+| ---------------------- | ------------------------------------------------------ | ------------------------------------------ |
+| App / Composition Root | Dependency wiring, profile selection, startup order    | Core gameplay algorithms                   |
+| Application            | Use cases, player commands, orchestration, game flow   | Phaser GameObjects or browser globals      |
+| Domain                 | Rules, state transitions, scoring, combat, economy     | Rendering, DOM, storage SDKs, network SDKs |
+| Kernel                 | Module lifecycle, event routing, service registration  | Game rules or engine objects               |
+| Simulation             | Fixed time, deterministic scheduler, seeded randomness | Rendering and real-time browser timers     |
+| Contracts              | Stable interfaces and shared types                     | Implementations or third-party imports     |
+| Adapters               | Translate Port calls into SDK calls                    | Own game-specific business rules           |
+| Infrastructure         | Build, tests, CLI, CI, telemetry hooks                 | Hidden gameplay behavior                   |
 
 ### 3.2 Dependency direction
 
@@ -165,20 +165,20 @@ Do not create a package for every class. Too many tiny packages increase workspa
 
 ### 5.1 Current ports
 
-| Port | Contract responsibility | Current implementation |
-|---|---|---|
-| `RuntimeAdapter` | Runtime pause/resume/destroy lifecycle | Phaser |
-| `RendererPort` | Renderer resize and dispose lifecycle | Pixi, Three (canvas is exposed by adapter-specific return types) |
-| `PhysicsPort` | Fixed-step physics update and dispose | Rapier |
-| `RoomConnectionPort` | Session identity and room leave | Colyseus |
-| `StoragePort` | String key/value persistence | Browser localStorage / MemoryStorage |
-| `SaveStorePort` | Versioned save/load/remove operations | LocalSaveStore |
-| `AssetLoaderPort` | Load/unload one asset descriptor | Injected by App; engine loader is app-owned |
-| `InputPort` | Poll action snapshots and dispose | InputManager (source adapters are App-owned) |
-| `AudioPort` | Play/stop/volume/dispose | AudioManager wraps an injected backend; concrete WebAudio/Howler backend is future work |
-| `NetworkPort` | Message send/subscribe/disconnect | Contract only in V1.3 |
-| `ServiceRegistry` | Explicit service token registration | ServiceContainer |
-| `EventBusPort` | Typed event subscription and dispatch | EventBus |
+| Port                 | Contract responsibility                | Current implementation                                                                  |
+| -------------------- | -------------------------------------- | --------------------------------------------------------------------------------------- |
+| `RuntimeAdapter`     | Runtime pause/resume/destroy lifecycle | Phaser                                                                                  |
+| `RendererPort`       | Renderer resize and dispose lifecycle  | Pixi, Three (canvas is exposed by adapter-specific return types)                        |
+| `PhysicsPort`        | Fixed-step physics update and dispose  | Rapier                                                                                  |
+| `RoomConnectionPort` | Session identity and room leave        | Colyseus                                                                                |
+| `StoragePort`        | String key/value persistence           | Browser localStorage / MemoryStorage                                                    |
+| `SaveStorePort`      | Versioned save/load/remove operations  | LocalSaveStore                                                                          |
+| `AssetLoaderPort`    | Load/unload one asset descriptor       | Injected by App; engine loader is app-owned                                             |
+| `InputPort`          | Poll action snapshots and dispose      | InputManager (source adapters are App-owned)                                            |
+| `AudioPort`          | Play/stop/volume/dispose               | AudioManager wraps an injected backend; concrete WebAudio/Howler backend is future work |
+| `NetworkPort`        | Message send/subscribe/disconnect      | Contract only in V1.3                                                                   |
+| `ServiceRegistry`    | Explicit service token registration    | ServiceContainer                                                                        |
+| `EventBusPort`       | Typed event subscription and dispatch  | EventBus                                                                                |
 
 ### 5.2 Contract rules
 
@@ -354,7 +354,6 @@ Features:
 Do not use one giant state machine for every game object. Prefer small state machines with a clear owner and bounded state set. Do not put asynchronous network workflows inside this synchronous StateMachine; use Application orchestration for those flows.
 
 ---
-
 
 ## 9. Input and Audio Management
 
@@ -573,20 +572,20 @@ A future profile must decide who owns requestAnimationFrame, scene transitions, 
 
 Use a pattern only when it solves an observed problem.
 
-| Pattern | Where to use | Guidance |
-|---|---|---|
-| Adapter | Third-party SDK boundaries | Required for engines and platform SDKs |
-| Dependency Injection | App Composition Root / ModuleContext | Prefer explicit construction over global service locator |
-| Strategy | Pathfinding, scoring, combat rules | Use when algorithms genuinely vary |
-| State Machine | Game flow, character states | Use bounded states and explicit transitions |
-| Command | Player intent and application use cases | Serializable envelope required before replay support |
-| Observer | Domain/application facts | Keep event names/payloads typed at feature boundary |
-| Factory | Complex object construction | Avoid factories that only rename `new` |
-| Repository | Persistence boundary | Introduce when multiple persistence implementations exist |
-| Object Pool | High-frequency short-lived objects | Profile first; pooling can increase complexity |
-| Composite | Scene graph / nested gameplay objects | Use when recursive composition is real |
-| Decorator | Buffs, modifiers, effect stacking | Define stacking/priority semantics explicitly |
-| ECS | High-count entities and data-oriented simulation | Optional profile/capability, not mandatory for every puzzle game |
+| Pattern              | Where to use                                     | Guidance                                                         |
+| -------------------- | ------------------------------------------------ | ---------------------------------------------------------------- |
+| Adapter              | Third-party SDK boundaries                       | Required for engines and platform SDKs                           |
+| Dependency Injection | App Composition Root / ModuleContext             | Prefer explicit construction over global service locator         |
+| Strategy             | Pathfinding, scoring, combat rules               | Use when algorithms genuinely vary                               |
+| State Machine        | Game flow, character states                      | Use bounded states and explicit transitions                      |
+| Command              | Player intent and application use cases          | Serializable envelope required before replay support             |
+| Observer             | Domain/application facts                         | Keep event names/payloads typed at feature boundary              |
+| Factory              | Complex object construction                      | Avoid factories that only rename `new`                           |
+| Repository           | Persistence boundary                             | Introduce when multiple persistence implementations exist        |
+| Object Pool          | High-frequency short-lived objects               | Profile first; pooling can increase complexity                   |
+| Composite            | Scene graph / nested gameplay objects            | Use when recursive composition is real                           |
+| Decorator            | Buffs, modifiers, effect stacking                | Define stacking/priority semantics explicitly                    |
+| ECS                  | High-count entities and data-oriented simulation | Optional profile/capability, not mandatory for every puzzle game |
 
 ### 14.1 Anti-patterns to avoid
 
@@ -605,15 +604,15 @@ Use a pattern only when it solves an observed problem.
 
 ### 15.1 Test levels
 
-| Level | What to test | Tool |
-|---|---|---|
-| Unit | Domain rules, StateMachine, Scheduler, RNG, save migration | Vitest |
-| Contract | Asset loader lifecycle, Runtime/Physics port behavior | Vitest test doubles |
-| Module integration | Module dependency order, startup rollback, concurrent stop | Vitest |
-| Architecture | Forbidden imports and package boundaries | `check:architecture` |
-| Build | App production bundle and TypeScript | Vite + TypeScript |
-| Browser E2E | Game canvas boot and user-visible shell | Playwright |
-| Performance | Frame time, memory, asset load and bundle size | Future benchmark harness |
+| Level              | What to test                                               | Tool                     |
+| ------------------ | ---------------------------------------------------------- | ------------------------ |
+| Unit               | Domain rules, StateMachine, Scheduler, RNG, save migration | Vitest                   |
+| Contract           | Asset loader lifecycle, Runtime/Physics port behavior      | Vitest test doubles      |
+| Module integration | Module dependency order, startup rollback, concurrent stop | Vitest                   |
+| Architecture       | Forbidden imports and package boundaries                   | `check:architecture`     |
+| Build              | App production bundle and TypeScript                       | Vite + TypeScript        |
+| Browser E2E        | Game canvas boot and user-visible shell                    | Playwright               |
+| Performance        | Frame time, memory, asset load and bundle size             | Future benchmark harness |
 
 ### 15.2 Required local verification
 
@@ -656,35 +655,35 @@ The source tree and configuration are prepared for these checks, but the accepta
 
 ## 16. V1.3 Implementation Status
 
-| Capability | Status | Code |
-|---|---|---|
-| Contracts / Ports | Implemented | `packages/contracts` |
-| ModuleHost DAG and lifecycle | Implemented | `packages/kernel/src/module-host.ts` |
-| EventBus | Implemented | `packages/kernel/src/event-bus.ts` |
-| CommandBus | Implemented | `packages/kernel/src/command-bus.ts` |
-| ServiceContainer | Implemented | `packages/kernel/src/service-container.ts` |
-| FixedStepLoop | Implemented | `packages/simulation/src/fixed-step-loop.ts` |
-| GameScheduler | Implemented | `packages/simulation/src/scheduler.ts` |
-| SeededRandom | Implemented | `packages/simulation/src/seeded-random.ts` |
-| StateMachine | Implemented | `packages/state` |
-| InputManager | Implemented core | `packages/input` (physical input adapters are App-owned) |
-| AudioManager | Implemented policy layer | `packages/audio` (concrete audio backend is not included) |
-| AssetManager | Implemented | `packages/assets` |
-| LocalSaveStore | Implemented | `packages/persistence` |
-| Phaser Runtime lifecycle | Implemented | `packages/runtime-phaser` |
-| Pixi Renderer adapter | Implemented adapter | `optional-adapters/runtime-pixi` |
-| Three Renderer adapter | Implemented adapter | `optional-adapters/runtime-three` |
-| Rapier Physics adapter | Implemented adapter | `optional-adapters/physics-rapier` |
-| Colyseus Room adapter | Implemented adapter | `optional-adapters/adapter-colyseus` |
-| Domain / Application / Presentation separation | Implemented in Demo | `apps/demo/src/game` |
-| Architecture boundary checker | Implemented | `tools/check-architecture.ts` |
-| CLI | Basic implementation | `tools/cli` |
-| Browser keyboard / touch / gamepad adapters | Not implemented | App or optional platform adapter |
-| WebAudio / Howler backend | Not implemented | Optional audio backend adapter |
-| Full Asset Pipeline | Not implemented | Future milestone |
-| ECS | Not implemented | Future milestone |
-| Multiplayer authoritative server | Not implemented | Separate server project / future milestone |
-| World streaming / LOD | Not implemented | Future milestone |
+| Capability                                     | Status                   | Code                                                      |
+| ---------------------------------------------- | ------------------------ | --------------------------------------------------------- |
+| Contracts / Ports                              | Implemented              | `packages/contracts`                                      |
+| ModuleHost DAG and lifecycle                   | Implemented              | `packages/kernel/src/module-host.ts`                      |
+| EventBus                                       | Implemented              | `packages/kernel/src/event-bus.ts`                        |
+| CommandBus                                     | Implemented              | `packages/kernel/src/command-bus.ts`                      |
+| ServiceContainer                               | Implemented              | `packages/kernel/src/service-container.ts`                |
+| FixedStepLoop                                  | Implemented              | `packages/simulation/src/fixed-step-loop.ts`              |
+| GameScheduler                                  | Implemented              | `packages/simulation/src/scheduler.ts`                    |
+| SeededRandom                                   | Implemented              | `packages/simulation/src/seeded-random.ts`                |
+| StateMachine                                   | Implemented              | `packages/state`                                          |
+| InputManager                                   | Implemented core         | `packages/input` (physical input adapters are App-owned)  |
+| AudioManager                                   | Implemented policy layer | `packages/audio` (concrete audio backend is not included) |
+| AssetManager                                   | Implemented              | `packages/assets`                                         |
+| LocalSaveStore                                 | Implemented              | `packages/persistence`                                    |
+| Phaser Runtime lifecycle                       | Implemented              | `packages/runtime-phaser`                                 |
+| Pixi Renderer adapter                          | Implemented adapter      | `optional-adapters/runtime-pixi`                          |
+| Three Renderer adapter                         | Implemented adapter      | `optional-adapters/runtime-three`                         |
+| Rapier Physics adapter                         | Implemented adapter      | `optional-adapters/physics-rapier`                        |
+| Colyseus Room adapter                          | Implemented adapter      | `optional-adapters/adapter-colyseus`                      |
+| Domain / Application / Presentation separation | Implemented in Demo      | `apps/demo/src/game`                                      |
+| Architecture boundary checker                  | Implemented              | `tools/check-architecture.ts`                             |
+| CLI                                            | Basic implementation     | `tools/cli`                                               |
+| Browser keyboard / touch / gamepad adapters    | Not implemented          | App or optional platform adapter                          |
+| WebAudio / Howler backend                      | Not implemented          | Optional audio backend adapter                            |
+| Full Asset Pipeline                            | Not implemented          | Future milestone                                          |
+| ECS                                            | Not implemented          | Future milestone                                          |
+| Multiplayer authoritative server               | Not implemented          | Separate server project / future milestone                |
+| World streaming / LOD                          | Not implemented          | Future milestone                                          |
 
 ---
 

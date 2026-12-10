@@ -1,14 +1,15 @@
-import type { EventBusPort, EventPayloadMap, GameModule, Logger, ModuleContext, ServiceRegistry } from '@wgs/contracts';
+import type {
+  EventBusPort,
+  EventPayloadMap,
+  GameModule,
+  Logger,
+  ModuleContext,
+  ServiceRegistry,
+} from '@wgs/contracts';
 import { EventBus } from './event-bus.js';
 
 export type ModuleHostState =
-  | 'idle'
-  | 'starting'
-  | 'running'
-  | 'rolling-back'
-  | 'stopping'
-  | 'stopped'
-  | 'failed';
+  'idle' | 'starting' | 'running' | 'rolling-back' | 'stopping' | 'stopped' | 'failed';
 
 export interface ModuleHostOptions<TEvents extends EventPayloadMap = Record<string, unknown>> {
   readonly services: ServiceRegistry;
@@ -20,13 +21,16 @@ export interface ModuleHostOptions<TEvents extends EventPayloadMap = Record<stri
   readonly stopTimeoutMs?: number;
 }
 
-function resolveOrder<TEvents extends EventPayloadMap>(modules: readonly GameModule<TEvents>[]): GameModule<TEvents>[] {
+function resolveOrder<TEvents extends EventPayloadMap>(
+  modules: readonly GameModule<TEvents>[],
+): GameModule<TEvents>[] {
   const byId = new Map<string, GameModule<TEvents>>();
 
   for (const module of modules) {
     const id = module.id.trim();
     if (!id) throw new Error('Module id cannot be empty.');
-    if (id !== module.id) throw new Error(`Module id must not contain surrounding whitespace: "${module.id}".`);
+    if (id !== module.id)
+      throw new Error(`Module id must not contain surrounding whitespace: "${module.id}".`);
     if (byId.has(id)) throw new Error(`Duplicate module id: ${id}`);
     byId.set(id, module);
   }
@@ -103,14 +107,18 @@ export class ModuleHost<TEvents extends EventPayloadMap = Record<string, unknown
     if (this.currentState === 'running') return Promise.resolve();
     if (this.startOperation) return this.startOperation;
     if (this.currentState !== 'idle') {
-      return Promise.reject(new Error(`Cannot start ModuleHost from state "${this.currentState}".`));
+      return Promise.reject(
+        new Error(`Cannot start ModuleHost from state "${this.currentState}".`),
+      );
     }
 
     const operation = this.performStart();
     this.startOperation = operation;
-    void operation.finally(() => {
-      if (this.startOperation === operation) this.startOperation = undefined;
-    }).catch(() => undefined);
+    void operation
+      .finally(() => {
+        if (this.startOperation === operation) this.startOperation = undefined;
+      })
+      .catch(() => undefined);
     return operation;
   }
 
@@ -121,9 +129,11 @@ export class ModuleHost<TEvents extends EventPayloadMap = Record<string, unknown
     this.abortController.abort(new Error('ModuleHost shutdown requested.'));
     const operation = this.performStop();
     this.stopOperation = operation;
-    void operation.finally(() => {
-      if (this.stopOperation === operation) this.stopOperation = undefined;
-    }).catch(() => undefined);
+    void operation
+      .finally(() => {
+        if (this.stopOperation === operation) this.stopOperation = undefined;
+      })
+      .catch(() => undefined);
     return operation;
   }
 
@@ -183,14 +193,21 @@ export class ModuleHost<TEvents extends EventPayloadMap = Record<string, unknown
     }
   }
 
-  private async withTimeout<T>(operation: Promise<T>, timeoutMs: number | undefined, label: string): Promise<T> {
+  private async withTimeout<T>(
+    operation: Promise<T>,
+    timeoutMs: number | undefined,
+    label: string,
+  ): Promise<T> {
     if (timeoutMs === undefined) return operation;
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       return await Promise.race([
         operation,
         new Promise<T>((_, reject) => {
-          timer = setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms.`)), timeoutMs);
+          timer = setTimeout(
+            () => reject(new Error(`${label} timed out after ${timeoutMs}ms.`)),
+            timeoutMs,
+          );
         }),
       ]);
     } finally {

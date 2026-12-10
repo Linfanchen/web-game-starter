@@ -66,8 +66,14 @@ The diagram shows architectural ownership, not a requirement that every package 
 ```ts
 import { defineComponent, World, SystemScheduler } from '@wgs/ecs';
 
-interface Position { x: number; y: number }
-interface Velocity { x: number; y: number }
+interface Position {
+  x: number;
+  y: number;
+}
+interface Velocity {
+  x: number;
+  y: number;
+}
 const Position = defineComponent<Position>('Position');
 const Velocity = defineComponent<Velocity>('Velocity');
 
@@ -127,11 +133,27 @@ This is a Map-backed starter ECS, not an archetype/chunk ECS. It has no componen
 ```ts
 import { ObjectPool } from '@wgs/object-pool';
 
-interface Bullet { active: boolean; x: number; y: number; reset(): void }
+interface Bullet {
+  active: boolean;
+  x: number;
+  y: number;
+  reset(): void;
+}
 const bullets = new ObjectPool<Bullet>({
-  create: () => ({ active: false, x: 0, y: 0, reset() { this.active = false; this.x = 0; this.y = 0; } }),
+  create: () => ({
+    active: false,
+    x: 0,
+    y: 0,
+    reset() {
+      this.active = false;
+      this.x = 0;
+      this.y = 0;
+    },
+  }),
   reset: (bullet) => bullet.reset(),
-  dispose: (bullet) => { /* release external resources if any */ },
+  dispose: (bullet) => {
+    /* release external resources if any */
+  },
   initialSize: 32,
   maxRetained: 256,
 });
@@ -202,8 +224,13 @@ Uniform grid only; no dynamic tree, quadtree, navmesh, raycast, sweep, polygon, 
 ```ts
 import { ReplayRecorder, ReplayPlayer } from '@wgs/replay';
 
-interface GameState { tick: number; score: number }
-interface GameCommand { amount: number }
+interface GameState {
+  tick: number;
+  score: number;
+}
+interface GameCommand {
+  amount: number;
+}
 const recorder = new ReplayRecorder<GameCommand>({ gameVersion: '1.0.0', seed: 2026 });
 recorder.record(12, 'score.add', { amount: 100 });
 const log = recorder.seal();
@@ -250,37 +277,37 @@ function onRenderFrame(frameDeltaMs: number) {
 }
 ```
 
-**Important:** polling input once per render frame and consuming edge-triggered input in a fixed-step callback can lose or duplicate edges when one render frame contains zero or multiple simulation steps. Production integration must queue input events and consume them at deterministic tick boundaries. The example above is conceptual; use a tick-input queue before production replay.
+**Important:** polling input once per render frame and consuming edge-triggered input in a fixed-step callback can lose or duplicate edges when one render frame contains zero or multiple simulation steps. Production integration must queue input events and consume them at explicit tick boundaries. The example above is conceptual; use the implemented `@wgs/input` TickInputQueue and [the integration guide](../implementation/TICK-INPUT-BOUNDARY.md) before recording input replay (ADR 0030). Identical grouping results require the same tick-stamped stream, not only raw event order.
 
 ## 6. Layering and Responsibilities
 
-| Layer | Owns | Must not own |
-|---|---|---|
-| Game Domain | game rules, scoring, board rules, combat rules | Phaser objects, DOM, localStorage |
-| Game Application | use cases, orchestration, save/replay decisions | renderer internals |
-| Presentation | visual objects, animations, UI | authoritative game rules |
-| Kernel | modules, services, events, commands | game-specific entity schemas |
-| Simulation | fixed ticks, seeded random, scheduling primitives | browser rendering APIs |
-| ECS | entities, components, system order | engine display objects, game rules tied to one title |
-| Object Pool | generic object lifecycle | deciding what should be pooled |
-| Spatial | spatial candidate lookup | collision response / physics authority |
-| Replay | command timeline, snapshots, playback orchestration | arbitrary object graph serialization |
-| Adapter | translate external SDK to framework port | leaking SDK types into Domain |
+| Layer            | Owns                                                | Must not own                                         |
+| ---------------- | --------------------------------------------------- | ---------------------------------------------------- |
+| Game Domain      | game rules, scoring, board rules, combat rules      | Phaser objects, DOM, localStorage                    |
+| Game Application | use cases, orchestration, save/replay decisions     | renderer internals                                   |
+| Presentation     | visual objects, animations, UI                      | authoritative game rules                             |
+| Kernel           | modules, services, events, commands                 | game-specific entity schemas                         |
+| Simulation       | fixed ticks, seeded random, scheduling primitives   | browser rendering APIs                               |
+| ECS              | entities, components, system order                  | engine display objects, game rules tied to one title |
+| Object Pool      | generic object lifecycle                            | deciding what should be pooled                       |
+| Spatial          | spatial candidate lookup                            | collision response / physics authority               |
+| Replay           | command timeline, snapshots, playback orchestration | arbitrary object graph serialization                 |
+| Adapter          | translate external SDK to framework port            | leaking SDK types into Domain                        |
 
 ## 7. Recommended Design Patterns
 
-| Pattern | Where | Use when |
-|---|---|---|
-| Adapter | Phaser/Pixi/Three/Rapier/Colyseus | isolate external SDKs |
-| Strategy | pathfinding, targeting, scoring, spawn rules | algorithms must be swappable |
-| State Machine | game flow, actor state, round lifecycle | transitions need explicit rules |
-| Command | input-to-game action, replay | semantic actions need recording/testing |
-| Observer | EventBus | decoupled notifications, not synchronous core state mutation |
-| Repository | saves, levels, remote content | isolate persistence |
-| Object Pool | bullets/effects/enemies | high churn is measured and allocation pressure matters |
-| ECS | many independent entities/systems | data-oriented updates are useful |
-| Factory | entities, scenes, modules | centralize construction and dependencies |
-| Composition Root | each game app | make selected capabilities explicit |
+| Pattern          | Where                                        | Use when                                                     |
+| ---------------- | -------------------------------------------- | ------------------------------------------------------------ |
+| Adapter          | Phaser/Pixi/Three/Rapier/Colyseus            | isolate external SDKs                                        |
+| Strategy         | pathfinding, targeting, scoring, spawn rules | algorithms must be swappable                                 |
+| State Machine    | game flow, actor state, round lifecycle      | transitions need explicit rules                              |
+| Command          | input-to-game action, replay                 | semantic actions need recording/testing                      |
+| Observer         | EventBus                                     | decoupled notifications, not synchronous core state mutation |
+| Repository       | saves, levels, remote content                | isolate persistence                                          |
+| Object Pool      | bullets/effects/enemies                      | high churn is measured and allocation pressure matters       |
+| ECS              | many independent entities/systems            | data-oriented updates are useful                             |
+| Factory          | entities, scenes, modules                    | centralize construction and dependencies                     |
+| Composition Root | each game app                                | make selected capabilities explicit                          |
 
 Avoid Service Locator usage inside Domain. ServiceContainer is a composition mechanism; pass explicit dependencies into use cases and systems.
 

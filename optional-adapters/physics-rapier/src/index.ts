@@ -19,7 +19,7 @@ interface RapierModuleLike {
 export async function createRapierPhysics(options: RapierAdapterOptions = {}) {
   const rapierNamespace: unknown = await import('@dimforge/rapier3d-compat');
   const namespaceWithDefault = rapierNamespace as { default?: RapierModuleLike };
-  const RAPIER = namespaceWithDefault.default ?? rapierNamespace as RapierModuleLike;
+  const RAPIER = namespaceWithDefault.default ?? (rapierNamespace as RapierModuleLike);
   await RAPIER.init();
   const world = new RAPIER.World(options.gravity ?? { x: 0, y: -9.81, z: 0 });
 

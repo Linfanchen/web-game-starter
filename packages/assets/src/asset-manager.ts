@@ -13,6 +13,7 @@ export interface AssetLease<TLoadedAsset = unknown> {
   readonly assetId: string;
   /** The exact runtime resource loaded by the configured AssetLoaderPort. */
   readonly value: TLoadedAsset;
+  /** Repeated calls share one operation/result, including unload failure. Other leases retain ownership. */
   release(): Promise<void>;
 }
 
@@ -25,6 +26,7 @@ export interface AssetBundleLease<TLoadedAsset = unknown> {
   readonly bundleId: string;
   /** Returns a loaded resource owned by this bundle lease. */
   get(assetId: string): TLoadedAsset;
+  /** Closes access immediately; repeated calls await the same cleanup and retain its errors. */
   release(): Promise<void>;
 }
 
@@ -58,13 +60,12 @@ export class AssetManager<TLoadedAsset = unknown> {
         ...asset,
         metadata: asset.metadata ? Object.freeze({ ...asset.metadata }) : undefined,
       });
-      let createdRecord!: AssetRecord<TLoadedAsset>;
       const loadPromise = Promise.resolve().then(async () => {
         const value = await this.loader.load(descriptor);
         createdRecord.value = value;
         return value;
       });
-      createdRecord = {
+      const createdRecord: AssetRecord<TLoadedAsset> = {
         descriptor,
         references: 0,
         state: 'loading',
@@ -89,15 +90,13 @@ export class AssetManager<TLoadedAsset = unknown> {
       throw error;
     }
 
-    let released = false;
+    let releaseOperation: Promise<void> | undefined;
     return {
       assetId: asset.id,
       value: record.value as TLoadedAsset,
-      release: async () => {
-        if (released) return;
-        released = true;
-        await this.releaseRecord(record!);
-      },
+      // Publish before any loader hook runs, including reentrant calls to release().
+      release: () =>
+        (releaseOperation ??= Promise.resolve().then(() => this.releaseRecord(record!))),
     };
   }
 
@@ -112,8 +111,12 @@ export class AssetManager<TLoadedAsset = unknown> {
     // Start all bundle loads together, then wait for every result so rollback also
     // releases resources whose load completed after another asset had already failed.
     const results = await Promise.allSettled(bundle.assets.map((asset) => this.acquire(asset)));
-    const leases = results.flatMap((result) => result.status === 'fulfilled' ? [result.value] : []);
-    const failures = results.flatMap((result) => result.status === 'rejected' ? [result.reason] : []);
+    const leases = results.flatMap((result) =>
+      result.status === 'fulfilled' ? [result.value] : [],
+    );
+    const failures = results.flatMap((result) =>
+      result.status === 'rejected' ? [result.reason] : [],
+    );
     if (failures.length > 0) {
       try {
         await this.releaseAll(leases);
@@ -121,10 +124,14 @@ export class AssetManager<TLoadedAsset = unknown> {
         failures.push(releaseError);
       }
       if (failures.length === 1) throw failures[0];
-      throw new AggregateError(failures, `Asset bundle "${bundle.id}" failed to acquire and roll back.`);
+      throw new AggregateError(
+        failures,
+        `Asset bundle "${bundle.id}" failed to acquire and roll back.`,
+      );
     }
 
     let released = false;
+    let releaseOperation: Promise<void> | undefined;
     const leaseById = new Map(leases.map((lease) => [lease.assetId, lease]));
     return {
       bundleId: bundle.id,
@@ -134,10 +141,12 @@ export class AssetManager<TLoadedAsset = unknown> {
         if (!lease) throw new Error(`Asset "${assetId}" is not part of bundle "${bundle.id}".`);
         return lease.value;
       },
-      release: async () => {
-        if (released) return;
-        released = true;
-        await this.releaseAll(leases);
+      release: () => {
+        if (!releaseOperation) {
+          released = true;
+          releaseOperation = Promise.resolve().then(() => this.releaseAll(leases));
+        }
+        return releaseOperation;
       },
     };
   }
@@ -168,7 +177,9 @@ export class AssetManager<TLoadedAsset = unknown> {
         const value = await record.loadPromise;
         if (record.state !== 'unloading') {
           record.state = 'unloading';
-          const unloadPromise = Promise.resolve().then(() => this.loader.unload(record.descriptor, value));
+          const unloadPromise = Promise.resolve().then(() =>
+            this.loader.unload(record.descriptor, value),
+          );
           record.unloadPromise = unloadPromise;
           await unloadPromise;
         } else {
@@ -197,7 +208,9 @@ export class AssetManager<TLoadedAsset = unknown> {
     }
 
     record.state = 'unloading';
-    const unloadPromise = Promise.resolve().then(() => this.loader.unload(record.descriptor, record.value as TLoadedAsset));
+    const unloadPromise = Promise.resolve().then(() =>
+      this.loader.unload(record.descriptor, record.value as TLoadedAsset),
+    );
     record.unloadPromise = unloadPromise;
     try {
       await unloadPromise;
@@ -221,7 +234,8 @@ export class AssetManager<TLoadedAsset = unknown> {
         errors.push(error);
       }
     }
-    if (errors.length > 0) throw new AggregateError(errors, 'One or more asset leases failed to release.');
+    if (errors.length > 0)
+      throw new AggregateError(errors, 'One or more asset leases failed to release.');
   }
 
   private validateDescriptor(asset: AssetDescriptor): void {
@@ -231,8 +245,11 @@ export class AssetManager<TLoadedAsset = unknown> {
   }
 
   private isSameAsset(left: AssetDescriptor, right: AssetDescriptor): boolean {
-    return left.type === right.type && left.source === right.source &&
-      JSON.stringify(left.metadata ?? {}) === JSON.stringify(right.metadata ?? {});
+    return (
+      left.type === right.type &&
+      left.source === right.source &&
+      JSON.stringify(left.metadata ?? {}) === JSON.stringify(right.metadata ?? {})
+    );
   }
 
   private assertActive(): void {

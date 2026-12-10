@@ -20,9 +20,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Generate the first lockfile in CI until a developer commits pnpm-lock.yaml.
-      # After lockfile is committed, switch to --frozen-lockfile.
-      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
       - run: pnpm verify
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
+      - run: pnpm e2e:release

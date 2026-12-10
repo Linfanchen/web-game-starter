@@ -6,13 +6,22 @@ type LoaderListener = (() => void) | ((file: { readonly key: string }) => void);
 
 class FakeLoader {
   private readonly listeners = new Map<string, Set<LoaderListener>>();
-  private queued?: { key: string; type: string; source: string; metadata?: Record<string, unknown> };
+  private queued?: {
+    key: string;
+    type: string;
+    source: string;
+    metadata?: Record<string, unknown>;
+  };
   private loading = false;
   failKey?: string;
   onStart?: (file: NonNullable<FakeLoader['queued']>) => void;
 
-  isLoading(): boolean { return this.loading; }
-  once(event: string, listener: () => void): this { return this.on(event, listener); }
+  isLoading(): boolean {
+    return this.loading;
+  }
+  once(event: string, listener: () => void): this {
+    return this.on(event, listener);
+  }
   on(event: string, listener: LoaderListener): this {
     const listeners = this.listeners.get(event) ?? new Set<LoaderListener>();
     listeners.add(listener);
@@ -23,11 +32,27 @@ class FakeLoader {
     this.listeners.get(event)?.delete(listener);
     return this;
   }
-  image(key: string, source: string): unknown { this.queued = { key, source, type: 'image' }; return this; }
-  audio(key: string, source: string): unknown { this.queued = { key, source, type: 'audio' }; return this; }
-  json(key: string, source: string): unknown { this.queued = { key, source, type: 'json' }; return this; }
-  text(key: string, source: string): unknown { this.queued = { key, source, type: 'text' }; return this; }
-  spritesheet(key: string, source: string, metadata: { frameWidth: number; frameHeight: number }): unknown {
+  image(key: string, source: string): unknown {
+    this.queued = { key, source, type: 'image' };
+    return this;
+  }
+  audio(key: string, source: string): unknown {
+    this.queued = { key, source, type: 'audio' };
+    return this;
+  }
+  json(key: string, source: string): unknown {
+    this.queued = { key, source, type: 'json' };
+    return this;
+  }
+  text(key: string, source: string): unknown {
+    this.queued = { key, source, type: 'text' };
+    return this;
+  }
+  spritesheet(
+    key: string,
+    source: string,
+    metadata: { frameWidth: number; frameHeight: number },
+  ): unknown {
     this.queued = { key, source, type: 'spritesheet', metadata };
     return this;
   }
@@ -64,7 +89,8 @@ function createFakeScene(): { scene: PhaserAssetSceneLike; loader: FakeLoader } 
   const json = new Map<string, unknown>();
   const text = new Map<string, unknown>();
   loader.onStart = (file) => {
-    if (file.type === 'image' || file.type === 'spritesheet' || file.type === 'atlas') textures.set(file.key, { key: file.key });
+    if (file.type === 'image' || file.type === 'spritesheet' || file.type === 'atlas')
+      textures.set(file.key, { key: file.key });
     if (file.type === 'audio') audio.set(file.key, { key: file.key });
     if (file.type === 'json') json.set(file.key, { key: file.key });
     if (file.type === 'text') text.set(file.key, `asset:${file.key}`);
@@ -76,12 +102,32 @@ function createFakeScene(): { scene: PhaserAssetSceneLike; loader: FakeLoader } 
       textures: {
         exists: (key) => textures.has(key),
         get: (key) => textures.get(key),
-        remove: (key) => { textures.delete(key); },
+        remove: (key) => {
+          textures.delete(key);
+        },
       },
       cache: {
-        audio: { exists: (key) => audio.has(key), get: (key) => audio.get(key), remove: (key) => { audio.delete(key); } },
-        json: { exists: (key) => json.has(key), get: (key) => json.get(key), remove: (key) => { json.delete(key); } },
-        text: { exists: (key) => text.has(key), get: (key) => text.get(key), remove: (key) => { text.delete(key); } },
+        audio: {
+          exists: (key) => audio.has(key),
+          get: (key) => audio.get(key),
+          remove: (key) => {
+            audio.delete(key);
+          },
+        },
+        json: {
+          exists: (key) => json.has(key),
+          get: (key) => json.get(key),
+          remove: (key) => {
+            json.delete(key);
+          },
+        },
+        text: {
+          exists: (key) => text.has(key),
+          get: (key) => text.get(key),
+          remove: (key) => {
+            text.delete(key);
+          },
+        },
       },
     },
   };
@@ -113,7 +159,9 @@ describe('PhaserAssetLoader', () => {
   it('validates spritesheet metadata before starting the loader', async () => {
     const { scene, loader: fakeLoader } = createFakeScene();
     const loader = new PhaserAssetLoader(scene);
-    await expect(loader.load({ id: 'bad-sheet', type: 'spritesheet', source: '/sheet.png' })).rejects.toThrow('frameWidth');
+    await expect(
+      loader.load({ id: 'bad-sheet', type: 'spritesheet', source: '/sheet.png' }),
+    ).rejects.toThrow('frameWidth');
     expect(fakeLoader.isLoading()).toBe(false);
     await loader.dispose();
   });

@@ -58,7 +58,6 @@ export async function createThreeRenderer(options: ThreeAdapterOptions) {
   return adapter;
 }
 
-
 export interface ThreeRuntimeOptions extends ThreeAdapterOptions {
   /** Called before each render. Feed fixed-step simulation from this callback, not variable-delta Domain updates. */
   readonly onFrame?: (deltaMs: number, elapsedMs: number) => void;
@@ -91,22 +90,27 @@ export async function createThreeRuntime(options: ThreeRuntimeOptions) {
   };
   renderer.setAnimationLoop(renderFrame);
 
-  const runtime: RuntimeAdapter & RendererPort & {
-    readonly canvas: HTMLCanvasElement;
-    readonly THREE: typeof THREE;
-    readonly renderer: typeof renderer;
-    readonly scene: typeof scene;
-    readonly camera: typeof camera;
-    render(): void;
-  } = {
+  const runtime: RuntimeAdapter &
+    RendererPort & {
+      readonly canvas: HTMLCanvasElement;
+      readonly THREE: typeof THREE;
+      readonly renderer: typeof renderer;
+      readonly scene: typeof scene;
+      readonly camera: typeof camera;
+      render(): void;
+    } = {
     id: 'three',
     THREE,
     renderer,
     scene,
     camera,
     canvas: renderer.domElement,
-    get state() { return state; },
-    render() { renderer.render(scene, camera); },
+    get state() {
+      return state;
+    },
+    render() {
+      renderer.render(scene, camera);
+    },
     pause() {
       if (state !== 'running') return;
       renderer.setAnimationLoop(null);
@@ -134,7 +138,9 @@ export async function createThreeRuntime(options: ThreeRuntimeOptions) {
       renderer.dispose();
       renderer.domElement.remove();
     },
-    destroy() { this.dispose(); },
+    destroy() {
+      this.dispose();
+    },
   };
   return runtime;
 }

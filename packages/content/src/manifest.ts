@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export const RuntimeProfileSchema = z.enum([
+  'dom-local',
   '2d-phaser-local',
   '2d-pixi-local',
   '3d-three-local',
@@ -19,7 +20,10 @@ export const CapabilitySchema = z.enum([
 ]);
 
 export const GameManifestSchema = z.object({
-  id: z.string().min(1).regex(/^[a-z0-9][a-z0-9-]*$/),
+  id: z
+    .string()
+    .min(1)
+    .regex(/^[a-z0-9][a-z0-9-]*$/),
   title: z.string().min(1).max(80),
   version: z.string().min(1),
   profile: RuntimeProfileSchema,

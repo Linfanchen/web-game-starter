@@ -27,7 +27,10 @@ export class PhaserAudioBackend implements AudioPort {
     const id = `phaser-voice-${this.nextId++}`;
     this.voices.set(id, voice);
     voice.once('complete', () => this.release(id));
-    const started = voice.play({ volume: this.normalizeVolume(options.volume ?? 1), loop: options.loop ?? false });
+    const started = voice.play({
+      volume: this.normalizeVolume(options.volume ?? 1),
+      loop: options.loop ?? false,
+    });
     if (!started) {
       this.release(id);
       return null;
@@ -76,6 +79,8 @@ export class PhaserAudioBackend implements AudioPort {
   }
 }
 
-export function createPhaserAudioBackend(scene: { readonly sound: PhaserSoundManagerLike }): PhaserAudioBackend {
+export function createPhaserAudioBackend(scene: {
+  readonly sound: PhaserSoundManagerLike;
+}): PhaserAudioBackend {
   return new PhaserAudioBackend(scene.sound);
 }

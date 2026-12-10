@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A modular TypeScript web game starter powered by Phaser." />
+    <meta name="theme-color" content="#080d18" />
+    <title>Web Game Starter · Demo</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="返回游戏大厅">
+          <span class="brand-mark">W</span>
+          <span>web-game-starter</span>
+          <span class="version-chip">← 游戏大厅</span>
+        </a>
+        <div class="topbar-meta">
+          <span class="status-dot"></span>
+          <span>Phaser Runtime Online</span>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="intro">
+          <div class="eyebrow">STARTER FOUNDATION / INTERACTIVE SAMPLE</div>
+          <h1>Build the game.<br /><span>Not the boilerplate.</span></h1>
+          <p>
+            A small playable sample proving the framework foundation: runtime lifecycle, pure
+            gameplay domain, deterministic simulation and recoverable local persistence.
+          </p>
+        </section>
+
+        <section class="game-panel" aria-label="Playable game demo">
+          <div class="game-toolbar">
+            <div>
+              <div class="panel-kicker">PLAYABLE SAMPLE</div>
+              <h2>Gem Runner</h2>
+            </div>
+            <div class="game-actions">
+              <button id="pause-button" class="button button-quiet" type="button">Pause</button>
+              <button id="restart-button" class="button button-primary" type="button">
+                Restart
+              </button>
+            </div>
+          </div>
+          <div id="game-container" class="game-container">
+            <div class="loading-state">Starting game runtime…</div>
+            <div class="touch-controls" aria-label="Touch movement controls">
+              <button class="touch-up" data-wgs-action="move.up" type="button" aria-label="Move up">
+                ↑
+              </button>
+              <button
+                class="touch-left"
+                data-wgs-action="move.left"
+                type="button"
+                aria-label="Move left"
+              >
+                ←
+              </button>
+              <button
+                class="touch-down"
+                data-wgs-action="move.down"
+                type="button"
+                aria-label="Move down"
+              >
+                ↓
+              </button>
+              <button
+                class="touch-right"
+                data-wgs-action="move.right"
+                type="button"
+                aria-label="Move right"
+              >
+                →
+              </button>
+            </div>
+          </div>
+          <div class="game-footer">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys to move</span>
+            <span>Collect gold gems · Best score is saved locally</span>
+          </div>
+        </section>
+
+        <section class="feature-grid" aria-label="Framework capabilities">
+          <article class="feature-card">
+            <span class="feature-index">01</span>
+            <h3>Modular Kernel</h3>
+            <p>
+              Dependency ordering, cooperative cancellation, browser lifecycle and reverse teardown.
+            </p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index">02</span>
+            <h3>Deterministic Core</h3>
+            <p>Fixed-step simulation and seeded random numbers for reproducible logic.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index">03</span>
+            <h3>Platform Adapters</h3>
+            <p>
+              Keyboard, pointer, touch, gamepad, WebAudio and Phaser audio use shared contracts.
+            </p>
+          </article>
+        </section>
+
+        <footer class="page-footer">
+          <span>WEB GAME STARTER · OPEN FOUNDATION</span>
+          <span>TypeScript / pnpm / Vite / Phaser</span>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
